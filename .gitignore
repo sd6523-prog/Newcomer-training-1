@@ -1,0 +1,4 @@
+# 預設忽略所有內部檔案（Excel、PPT、PDF、圖檔與原始開發檔），僅允許發佈單一精簡版 index.html 至 GitHub Pages
+*
+!.gitignore
+!index.html
