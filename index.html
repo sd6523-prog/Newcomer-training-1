@@ -110,6 +110,12 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
             class="tab-btn px-4 py-2 rounded-2xl font-medium text-xs md:text-sm bg-white/15 hover:bg-white/25 text-white border border-white/10 transition hover:scale-105 flex items-center gap-2">
             <i class="fa-solid fa-chart-line text-emerald-300"></i> 進度基準值與曲線分析
           </button>
+          <button onclick="switchView('dailylog')" id="nav-dailylog"
+            class="tab-btn px-4 py-2 rounded-2xl font-medium text-xs md:text-sm bg-white/15 hover:bg-white/25 text-white border border-white/10 transition hover:scale-105 flex items-center gap-2">
+            <i class="fa-solid fa-calendar-check text-amber-300"></i> 每日學習紀錄
+            <span id="nav-dailylog-count"
+              class="px-1.5 py-0.2 rounded-full bg-white/20 text-[10px] font-bold">0</span>
+          </button>
         </div>
       </div>
       <!-- 裝飾背景圈 -->
@@ -1144,6 +1150,304 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
       </div>
     </div>
 
+    <!-- 視圖6：每日學習狀況與進度紀錄專區 -->
+    <div id="view-dailylog" class="hidden space-y-6">
+      <!-- 頂部統計摘要卡片 -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-clipboard-list"></i>
+          </div>
+          <div>
+            <div class="text-xs text-slate-500 font-medium">累計每日學習紀錄</div>
+            <div id="dailylog-stat-total" class="text-2xl font-extrabold text-slate-800">0 <span class="text-xs font-medium text-slate-400">筆</span></div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-calendar-day"></i>
+          </div>
+          <div>
+            <div class="text-xs text-slate-500 font-medium">今日已登錄筆數</div>
+            <div id="dailylog-stat-today" class="text-2xl font-extrabold text-sky-700">0 <span class="text-xs font-medium text-slate-400">筆</span></div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+          <div>
+            <div class="text-xs text-slate-500 font-medium">尚有不熟悉事項需追蹤</div>
+            <div id="dailylog-stat-unfamiliar" class="text-2xl font-extrabold text-amber-700">0 <span class="text-xs font-medium text-slate-400">筆</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 填寫今日學習狀況與進度表單 -->
+      <div class="bg-white rounded-3xl p-6 md:p-8 border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+          <div>
+            <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-pen-to-square text-emerald-700"></i>
+              <span id="dailylog-form-heading">新增每日學習狀況及進度紀錄</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">
+              快速紀錄每日學習人員、今日指導人員、所學內容、雙向回饋（下拉選單快速點選）及目前尚不熟悉的複選事項；送出後自動留存於本機並同步寫入該員詳細學習歷程。
+            </p>
+          </div>
+          <div id="dailylog-edit-badge" class="hidden px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-pen"></i> 正在編輯既有紀錄
+          </div>
+        </div>
+
+        <form id="dailyLogForm" onsubmit="handleSaveDailyLog(event)" class="space-y-5">
+          <input type="hidden" id="daily-log-edit-id" value="" />
+
+          <!-- 第一排：日期 + 人員名稱 + 今日指導人員 -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                <i class="fa-regular fa-calendar text-emerald-700 mr-1"></i> 紀錄日期 *
+              </label>
+              <input type="date" id="daily-log-date" required
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                <i class="fa-solid fa-user text-emerald-700 mr-1"></i> 人員名稱 *
+              </label>
+              <select id="daily-log-trainee" required onchange="onDailyLogTraineeChange()"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700">
+                <!-- JS 動態代入員工名單 -->
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                <i class="fa-solid fa-chalkboard-user text-emerald-700 mr-1"></i> 今日指導人員 *
+              </label>
+              <select id="daily-log-mentor" required
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700">
+                <!-- JS 動態代入帶訓人員名單 -->
+              </select>
+            </div>
+          </div>
+
+          <!-- 第二排：今日所學（階段選擇 + 所學項目複選 + 補充說明） -->
+          <div class="bg-emerald-50/50 border border-emerald-200/80 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="text-xs font-extrabold text-emerald-950 flex items-center gap-1.5">
+                  <i class="fa-solid fa-book-open-reader text-emerald-700"></i> 今日所學階段與項目 *
+                </label>
+                <select id="daily-log-stage" onchange="onDailyLogStageChange()"
+                  class="px-3 py-1.5 rounded-xl border border-emerald-300 bg-white text-xs font-bold text-emerald-900 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                  <option value="1">第一階段: 分秤</option>
+                  <option value="2">第二階段: 拉料</option>
+                  <option value="3">第三階段: 組合</option>
+                  <option value="4">第四階段: 特殊備貨</option>
+                  <option value="5">第五階段: 打單</option>
+                  <option value="6">第六階段: 客服</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="toggleAllDailyLearnedCheckboxes(true)"
+                  class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold transition">
+                  全選本階段所學
+                </button>
+                <button type="button" onclick="toggleAllDailyLearnedCheckboxes(false)"
+                  class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-[11px] font-semibold transition">
+                  取消全選
+                </button>
+              </div>
+            </div>
+
+            <div id="daily-log-learned-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              <!-- JS 動態產生所選階段之所學項目複選 -->
+            </div>
+
+            <div>
+              <input type="text" id="daily-log-learned-note"
+                placeholder="其他補充所學內容（選填，例如：實作散秤香菇與金針菇 2 小時、練習築間訂單匯入...）"
+                class="w-full px-3.5 py-2 rounded-xl border border-emerald-200 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+          </div>
+
+          <!-- 第三排：學習人員回饋（下拉） + 指導人員的回饋（下拉） -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-sky-50/50 border border-sky-200/80 rounded-2xl p-4 space-y-2.5">
+              <label class="block text-xs font-extrabold text-sky-950">
+                <i class="fa-solid fa-comment-dots text-sky-600 mr-1"></i> 學習人員回饋（下拉選擇）*
+              </label>
+              <select id="daily-log-trainee-fb" required
+                class="w-full px-3.5 py-2.5 rounded-xl border border-sky-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-600">
+                <option value="">-- 請選擇學習人員回饋 --</option>
+                <option value="完全理解，可獨立操作">🟢 完全理解，可獨立操作</option>
+                <option value="大致掌握流程，速度與熟練度還需練習">🔵 大致掌握流程，速度與熟練度還需練習</option>
+                <option value="基本概念了解，部分細節易混淆需再複習">🟡 基本概念了解，部分細節易混淆需再複習</option>
+                <option value="步驟較多尚不熟悉，需要指導人員陪同練習">🟠 步驟較多尚不熟悉，需要指導人員陪同練習</option>
+                <option value="今日進度節奏偏快，希望能多加強實作演練">🟠 今日進度節奏偏快，希望能多加強實作演練</option>
+                <option value="對品項辨識／系統操作仍有疑問待釐清">🔴 對品項辨識／系統操作仍有疑問待釐清</option>
+                <option value="學習狀況良好，已準備好進行階段考核">⭐ 學習狀況良好，已準備好進行階段考核</option>
+              </select>
+              <input type="text" id="daily-log-trainee-fb-note"
+                placeholder="學習人員補充備註（選填）"
+                class="w-full px-3 py-1.5 rounded-xl border border-sky-200/80 bg-white text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+
+            <div class="bg-indigo-50/50 border border-indigo-200/80 rounded-2xl p-4 space-y-2.5">
+              <label class="block text-xs font-extrabold text-indigo-950">
+                <i class="fa-solid fa-user-check text-indigo-600 mr-1"></i> 指導人員的回饋（下拉選擇）*
+              </label>
+              <select id="daily-log-mentor-fb" required
+                class="w-full px-3.5 py-2.5 rounded-xl border border-indigo-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-600">
+                <option value="">-- 請選擇指導人員回饋 --</option>
+                <option value="吸收迅速操作確實，進度超前表現優秀">⭐ 吸收迅速操作確實，進度超前表現優秀</option>
+                <option value="操作穩定正確，已達本階段獨立作業標準">🟢 操作穩定正確，已達本階段獨立作業標準</option>
+                <option value="學習進度正常，持續練習可再提升速度">🔵 學習進度正常，持續練習可再提升速度</option>
+                <option value="基本流程OK，但品項辨識／細節準確度需加強">🟡 基本流程OK，但品項辨識／細節準確度需加強</option>
+                <option value="部分作業容易出錯，明日需針對弱項重點複習">🟠 部分作業容易出錯，明日需針對弱項重點複習</option>
+                <option value="尚無法獨立作業，建議延長本階段陪同帶訓">🔴 尚無法獨立作業，建議延長本階段陪同帶訓</option>
+                <option value="已達標，建議安排本階段升階檢定考核">🏆 已達標，建議安排本階段升階檢定考核</option>
+              </select>
+              <input type="text" id="daily-log-mentor-fb-note"
+                placeholder="指導人員補充備註（選填）"
+                class="w-full px-3 py-1.5 rounded-xl border border-indigo-200/80 bg-white text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <!-- 第四排：目前尚還不熟悉的事項（複選） -->
+          <div class="bg-amber-50/60 border border-amber-200 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="text-xs font-extrabold text-amber-950 flex items-center gap-1.5">
+                  <i class="fa-solid fa-list-check text-amber-600"></i> 目前尚還不熟悉的事項（可複選）
+                </label>
+                <span id="daily-log-unfamiliar-count"
+                  class="px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-950 text-[11px] font-bold">
+                  已勾選 0 項
+                </span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" id="btn-unfamiliar-scope-stage" onclick="setDailyUnfamiliarScope('stage')"
+                  class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[11px] font-bold transition shadow-2xs">
+                  本階段項目
+                </button>
+                <button type="button" id="btn-unfamiliar-scope-all" onclick="setDailyUnfamiliarScope('all')"
+                  class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold transition">
+                  展開全部六大階段（跨階段複選）
+                </button>
+                <button type="button" onclick="clearDailyUnfamiliarCheckboxes()"
+                  class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 text-[11px] font-bold transition">
+                  <i class="fa-solid fa-check mr-0.5"></i> 皆已熟悉（清空）
+                </button>
+              </div>
+            </div>
+
+            <div id="daily-log-unfamiliar-grid" class="space-y-3">
+              <!-- JS 動態產生複選事項清單 -->
+            </div>
+
+            <div>
+              <input type="text" id="daily-log-unfamiliar-other"
+                placeholder="其他尚不熟悉事項補充（選填，多項可用頓號、隔開）"
+                class="w-full px-3.5 py-2 rounded-xl border border-amber-200 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+          </div>
+
+          <!-- 送出與重置按鈕 -->
+          <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+            <button type="button" onclick="resetDailyLogForm()"
+              class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition flex items-center gap-1.5">
+              <i class="fa-solid fa-rotate-left"></i> 清空重填
+            </button>
+            <button type="submit" id="dailylog-submit-btn"
+              class="px-6 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs transition shadow-sm flex items-center gap-1.5">
+              <i class="fa-solid fa-floppy-disk"></i> 儲存今日學習紀錄
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 每日學習紀錄查詢與總表 -->
+      <div class="bg-white rounded-3xl p-6 md:p-8 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-clock-rotate-left text-emerald-700"></i> 每日學習狀況與進度歷史紀錄
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">可依員工、階段或日期篩選追蹤每日帶訓進度與尚不熟悉項目，並可一鍵匯出 Excel 報表。</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="exportDailyLogsToExcel()"
+              class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition shadow-sm flex items-center gap-1.5">
+              <i class="fa-solid fa-file-excel"></i> 匯出每日紀錄 Excel
+            </button>
+          </div>
+        </div>
+
+        <!-- 篩選列 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 bg-slate-50/90 border border-slate-200 rounded-2xl p-3">
+          <select id="dailylog-filter-trainee" onchange="renderDailyLogTable()"
+            class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            <option value="ALL">全部員工</option>
+          </select>
+          <select id="dailylog-filter-stage" onchange="renderDailyLogTable()"
+            class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            <option value="ALL">全部學習階段</option>
+            <option value="1">第一階段: 分秤</option>
+            <option value="2">第二階段: 拉料</option>
+            <option value="3">第三階段: 組合</option>
+            <option value="4">第四階段: 特殊備貨</option>
+            <option value="5">第五階段: 打單</option>
+            <option value="6">第六階段: 客服</option>
+          </select>
+          <select id="dailylog-filter-unfamiliar" onchange="renderDailyLogTable()"
+            class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            <option value="ALL">不熟悉事項：全部顯示</option>
+            <option value="HAS_UNFAMILIAR">僅顯示尚有不熟悉事項</option>
+            <option value="ALL_FAMILIAR">僅顯示皆已熟悉</option>
+          </select>
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input type="text" id="dailylog-filter-keyword" oninput="renderDailyLogTable()"
+              placeholder="搜尋日期、指導員、所學或關鍵字..."
+              class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+        </div>
+
+        <!-- 歷史紀錄表格 -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200 whitespace-nowrap">
+                <th class="py-3 px-3.5 whitespace-nowrap">日期</th>
+                <th class="py-3 px-3.5 whitespace-nowrap">人員名稱</th>
+                <th class="py-3 px-3.5 whitespace-nowrap">今日指導人員</th>
+                <th class="py-3 px-3.5 whitespace-nowrap">所學階段與內容</th>
+                <th class="py-3 px-3.5 whitespace-nowrap">學習人員回饋</th>
+                <th class="py-3 px-3.5 whitespace-nowrap">指導人員回饋</th>
+                <th class="py-3 px-3.5 whitespace-nowrap">目前尚還不熟悉的事項</th>
+                <th class="py-3 px-3.5 text-center whitespace-nowrap">操作</th>
+              </tr>
+            </thead>
+            <tbody id="dailyLogTableBody" class="divide-y divide-slate-100">
+              <!-- JS 動態生成每日學習紀錄 -->
+            </tbody>
+          </table>
+        </div>
+
+        <div id="dailyLogEmptyState" class="hidden py-10 text-center">
+          <div class="w-12 h-12 mx-auto rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-xl mb-2">
+            <i class="fa-regular fa-calendar-xmark"></i>
+          </div>
+          <p class="text-sm font-bold text-slate-600">目前尚無符合條件的每日學習紀錄</p>
+          <p class="text-xs text-slate-400 mt-1">請於上方表單填寫今日學習狀況並點擊「儲存今日學習紀錄」。</p>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <!-- 產品圖庫放大檢視 Lightbox Modal -->
@@ -2147,14 +2451,14 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
     // 4. 畫面切換與導覽邏輯
     // -------------------------------------------------------------------------
     function switchView(viewName) {
-      const views = ['dashboard', 'sop', 'exam', 'assessment', 'benchmark'];
+      const views = ['dashboard', 'sop', 'exam', 'assessment', 'benchmark', 'dailylog'];
       views.forEach(v => {
         const el = document.getElementById(`view-${v}`);
         const navEl = document.getElementById(`nav-${v}`);
         if (el) el.classList.toggle('hidden', v !== viewName);
         if (navEl) {
           if (v === viewName) {
-            navEl.className = "tab-btn px-5 py-2 rounded-2xl font-bold text-xs md:text-sm bg-white text-slate-800 shadow-sm transition hover:scale-105 active:scale-95";
+            navEl.className = "tab-btn px-5 py-2 rounded-2xl font-bold text-xs md:text-sm bg-white text-slate-800 shadow-sm transition hover:scale-105 active:scale-95 flex items-center gap-2";
           } else {
             navEl.className = "tab-btn px-4 py-2 rounded-2xl font-medium text-xs md:text-sm bg-white/15 hover:bg-white/25 text-white border border-white/10 transition hover:scale-105 flex items-center gap-2";
           }
@@ -2179,6 +2483,8 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
         renderAssessmentHistory();
       } else if (viewName === 'benchmark') {
         initBenchmarkSection();
+      } else if (viewName === 'dailylog') {
+        initDailyLogSection();
       }
     }
 
@@ -5807,8 +6113,584 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
       }, 3200);
     }
 
+    // -------------------------------------------------------------------------
+    // 12. 每日學習狀況與進度紀錄專區
+    // -------------------------------------------------------------------------
+    const DAILY_LOGS_STORAGE_KEY = 'greenlife_daily_learning_logs_v1';
+    let dailyLearningLogs = [];
+    let dailyUnfamiliarScope = 'stage';
+    let dailySelectedUnfamiliarSet = new Set();
+
+    function escapeDailyHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getTodayDateString() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function loadDailyLearningLogs() {
+      try {
+        const raw = localStorage.getItem(DAILY_LOGS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            dailyLearningLogs = parsed;
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('無法讀取每日學習紀錄 localStorage:', err);
+      }
+      dailyLearningLogs = [];
+    }
+
+    function persistDailyLearningLogs() {
+      try {
+        localStorage.setItem(DAILY_LOGS_STORAGE_KEY, JSON.stringify(dailyLearningLogs));
+      } catch (err) {
+        console.warn('無法寫入每日學習紀錄 localStorage:', err);
+      }
+      updateDailyLogNavBadge();
+    }
+
+    function updateDailyLogNavBadge() {
+      const badge = document.getElementById('nav-dailylog-count');
+      if (badge) badge.innerText = dailyLearningLogs.length;
+    }
+
+    function initDailyLogSection() {
+      const dateInput = document.getElementById('daily-log-date');
+      if (dateInput && !dateInput.value) {
+        dateInput.value = getTodayDateString();
+      }
+      populateDailyLogTraineeDropdowns();
+      onDailyLogTraineeChange();
+      renderDailyLogTable();
+      updateDailyLogStats();
+    }
+
+    function populateDailyLogTraineeDropdowns() {
+      const formSel = document.getElementById('daily-log-trainee');
+      const filterSel = document.getElementById('dailylog-filter-trainee');
+      const prevFormVal = formSel ? formSel.value : '';
+      const prevFilterVal = filterSel ? filterSel.value : 'ALL';
+
+      if (formSel) {
+        formSel.innerHTML = `<option value="">-- 請選擇人員名稱 --</option>` + trainees.map(t =>
+          `<option value="${t.id}">${escapeDailyHtml(t.name)} (${escapeDailyHtml(t.empId)}) - ${escapeDailyHtml(getStageDisplayText(t.currentStage))}</option>`
+        ).join('');
+        if (prevFormVal && trainees.some(t => t.id === prevFormVal)) {
+          formSel.value = prevFormVal;
+        }
+      }
+
+      if (filterSel) {
+        filterSel.innerHTML = `<option value="ALL">全部員工</option>` + trainees.map(t =>
+          `<option value="${t.id}">${escapeDailyHtml(t.name)} (${escapeDailyHtml(t.empId)})</option>`
+        ).join('');
+        if (prevFilterVal === 'ALL' || trainees.some(t => t.id === prevFilterVal)) {
+          filterSel.value = prevFilterVal;
+        }
+      }
+    }
+
+    function populateDailyLogMentorDropdown(stageId, traineeId, preferredMentor = '') {
+      const mentorSel = document.getElementById('daily-log-mentor');
+      if (!mentorSel) return;
+      const qualified = getQualifiedMentorsForStage(stageId, traineeId);
+      const qualifiedIds = new Set(qualified.map(m => m.id));
+      const others = trainees.filter(m => m.id !== traineeId && !qualifiedIds.has(m.id));
+
+      let html = `<option value="">-- 請選擇今日指導人員 --</option>`;
+      if (qualified.length > 0) {
+        html += `<optgroup label="⭐ 符合本階段帶訓資格">` + qualified.map(m =>
+          `<option value="${escapeDailyHtml(m.name)}">${escapeDailyHtml(m.name)} (${escapeDailyHtml(m.empId)})</option>`
+        ).join('') + `</optgroup>`;
+      }
+      if (others.length > 0) {
+        html += `<optgroup label="其他同仁">` + others.map(m =>
+          `<option value="${escapeDailyHtml(m.name)}">${escapeDailyHtml(m.name)} (${escapeDailyHtml(m.empId)})</option>`
+        ).join('') + `</optgroup>`;
+      }
+      mentorSel.innerHTML = html;
+
+      if (preferredMentor && preferredMentor !== '無') {
+        const hasOpt = Array.from(mentorSel.options).some(o => o.value === preferredMentor);
+        if (!hasOpt) {
+          const extra = document.createElement('option');
+          extra.value = preferredMentor;
+          extra.textContent = preferredMentor;
+          mentorSel.appendChild(extra);
+        }
+        mentorSel.value = preferredMentor;
+      } else {
+        mentorSel.value = '';
+      }
+    }
+
+    function onDailyLogTraineeChange() {
+      const traineeId = document.getElementById('daily-log-trainee')?.value || '';
+      const stageSel = document.getElementById('daily-log-stage');
+      const trainee = trainees.find(t => t.id === traineeId);
+
+      let stageId = Number(stageSel?.value || 1);
+      if (trainee) {
+        if (Number(trainee.currentStage) >= 1 && Number(trainee.currentStage) <= 6) {
+          stageId = Number(trainee.currentStage);
+          if (stageSel) stageSel.value = String(stageId);
+        }
+        populateDailyLogMentorDropdown(stageId, trainee.id, trainee.mentor || '');
+      } else {
+        populateDailyLogMentorDropdown(stageId, null, '');
+      }
+
+      renderDailyLearnedCheckboxes(stageId, []);
+      renderDailyUnfamiliarCheckboxes();
+    }
+
+    function onDailyLogStageChange() {
+      const stageId = Number(document.getElementById('daily-log-stage')?.value || 1);
+      const traineeId = document.getElementById('daily-log-trainee')?.value || '';
+      const currentMentor = document.getElementById('daily-log-mentor')?.value || '';
+      populateDailyLogMentorDropdown(stageId, traineeId || null, currentMentor);
+      renderDailyLearnedCheckboxes(stageId, []);
+      renderDailyUnfamiliarCheckboxes();
+    }
+
+    function renderDailyLearnedCheckboxes(stageId, prechecked = []) {
+      const grid = document.getElementById('daily-log-learned-grid');
+      if (!grid) return;
+      const stage = STAGES_CONFIG.find(s => s.id === Number(stageId)) || STAGES_CONFIG[0];
+      const checkedSet = new Set(prechecked || []);
+
+      grid.innerHTML = (stage.items || []).map((it, idx) => {
+        const isChecked = checkedSet.has(it.name);
+        return `
+          <label class="flex items-start gap-2 p-2.5 rounded-xl border cursor-pointer transition text-xs ${isChecked ? 'bg-emerald-100/80 border-emerald-400 text-emerald-950 font-bold' : 'bg-white border-emerald-200/80 hover:border-emerald-400 text-slate-700 font-medium'}">
+            <input type="checkbox" name="daily_learned_item" value="${escapeDailyHtml(it.name)}" ${isChecked ? 'checked' : ''}
+              onchange="this.closest('label').className = this.checked ? 'flex items-start gap-2 p-2.5 rounded-xl border cursor-pointer transition text-xs bg-emerald-100/80 border-emerald-400 text-emerald-950 font-bold' : 'flex items-start gap-2 p-2.5 rounded-xl border cursor-pointer transition text-xs bg-white border-emerald-200/80 hover:border-emerald-400 text-slate-700 font-medium'"
+              class="mt-0.5 rounded text-emerald-700 focus:ring-emerald-600 shrink-0" />
+            <span class="leading-snug">${escapeDailyHtml(it.name)}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleAllDailyLearnedCheckboxes(checked) {
+      document.querySelectorAll('input[name="daily_learned_item"]').forEach(cb => {
+        cb.checked = checked;
+        cb.dispatchEvent(new Event('change'));
+      });
+    }
+
+    function setDailyUnfamiliarScope(scope) {
+      dailyUnfamiliarScope = scope === 'all' ? 'all' : 'stage';
+      const btnStage = document.getElementById('btn-unfamiliar-scope-stage');
+      const btnAll = document.getElementById('btn-unfamiliar-scope-all');
+      if (btnStage && btnAll) {
+        if (dailyUnfamiliarScope === 'stage') {
+          btnStage.className = "px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[11px] font-bold transition shadow-2xs";
+          btnAll.className = "px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold transition";
+        } else {
+          btnStage.className = "px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold transition";
+          btnAll.className = "px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[11px] font-bold transition shadow-2xs";
+        }
+      }
+      renderDailyUnfamiliarCheckboxes();
+    }
+
+    function handleDailyUnfamiliarToggle(cb) {
+      const val = cb.value;
+      if (cb.checked) {
+        dailySelectedUnfamiliarSet.add(val);
+      } else {
+        dailySelectedUnfamiliarSet.delete(val);
+      }
+      const lbl = cb.closest('label');
+      if (lbl) {
+        lbl.className = cb.checked
+          ? 'flex items-start gap-2 p-2.5 rounded-xl border cursor-pointer transition text-xs bg-rose-50 border-rose-400 text-rose-900 font-bold shadow-2xs'
+          : 'flex items-start gap-2 p-2.5 rounded-xl border cursor-pointer transition text-xs bg-white border-amber-200 hover:border-amber-400 text-slate-700 font-medium';
+      }
+      updateDailyUnfamiliarCountBadge();
+    }
+
+    function updateDailyUnfamiliarCountBadge() {
+      const badge = document.getElementById('daily-log-unfamiliar-count');
+      if (!badge) return;
+      const count = dailySelectedUnfamiliarSet.size;
+      badge.innerText = count > 0 ? `已勾選 ${count} 項` : '已勾選 0 項（皆已熟悉）';
+      badge.className = count > 0
+        ? 'px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300 text-[11px] font-bold'
+        : 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-bold';
+    }
+
+    function clearDailyUnfamiliarCheckboxes() {
+      dailySelectedUnfamiliarSet.clear();
+      const otherEl = document.getElementById('daily-log-unfamiliar-other');
+      if (otherEl) otherEl.value = '';
+      renderDailyUnfamiliarCheckboxes();
+    }
+
+    function renderDailyUnfamiliarCheckboxes() {
+      const container = document.getElementById('daily-log-unfamiliar-grid');
+      if (!container) return;
+      const activeStageId = Number(document.getElementById('daily-log-stage')?.value || 1);
+      const stagesToShow = dailyUnfamiliarScope === 'all'
+        ? STAGES_CONFIG
+        : STAGES_CONFIG.filter(s => s.id === activeStageId);
+
+      container.innerHTML = stagesToShow.map(st => `
+        <div class="space-y-1.5">
+          ${dailyUnfamiliarScope === 'all' ? `<div class="text-[11px] font-extrabold text-amber-900 flex items-center gap-1.5 pt-1"><i class="fa-solid ${st.icon} text-amber-600"></i> ${escapeDailyHtml(st.title)}</div>` : ''}
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            ${(st.items || []).map(it => {
+              const itemLabel = dailyUnfamiliarScope === 'all' ? `[${st.title.split(':')[1].trim()}] ${it.name}` : it.name;
+              const valKey = `${st.title.split(':')[1].trim()}：${it.name}`;
+              const isChecked = dailySelectedUnfamiliarSet.has(valKey);
+              return `
+                <label class="flex items-start gap-2 p-2.5 rounded-xl border cursor-pointer transition text-xs ${isChecked ? 'bg-rose-50 border-rose-400 text-rose-900 font-bold shadow-2xs' : 'bg-white border-amber-200 hover:border-amber-400 text-slate-700 font-medium'}">
+                  <input type="checkbox" name="daily_unfamiliar_item" value="${escapeDailyHtml(valKey)}" ${isChecked ? 'checked' : ''}
+                    onchange="handleDailyUnfamiliarToggle(this)"
+                    class="mt-0.5 rounded text-rose-600 focus:ring-rose-500 shrink-0" />
+                  <span class="leading-snug">${escapeDailyHtml(it.name)}</span>
+                </label>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      updateDailyUnfamiliarCountBadge();
+    }
+
+    function handleSaveDailyLog(e) {
+      e.preventDefault();
+      const editId = document.getElementById('daily-log-edit-id')?.value || '';
+      const date = document.getElementById('daily-log-date')?.value || getTodayDateString();
+      const traineeId = document.getElementById('daily-log-trainee')?.value || '';
+      const mentorName = document.getElementById('daily-log-mentor')?.value || '';
+      const stageId = Number(document.getElementById('daily-log-stage')?.value || 1);
+      const learnedChecked = Array.from(document.querySelectorAll('input[name="daily_learned_item"]:checked')).map(cb => cb.value);
+      const learnedNote = (document.getElementById('daily-log-learned-note')?.value || '').trim();
+      const traineeFeedback = document.getElementById('daily-log-trainee-fb')?.value || '';
+      const traineeFeedbackNote = (document.getElementById('daily-log-trainee-fb-note')?.value || '').trim();
+      const mentorFeedback = document.getElementById('daily-log-mentor-fb')?.value || '';
+      const mentorFeedbackNote = (document.getElementById('daily-log-mentor-fb-note')?.value || '').trim();
+      const unfamiliarOtherRaw = (document.getElementById('daily-log-unfamiliar-other')?.value || '').trim();
+
+      const trainee = trainees.find(t => t.id === traineeId);
+      if (!trainee) {
+        showToast('請選擇人員名稱！', 'warning');
+        return;
+      }
+      if (!mentorName) {
+        showToast('請選擇今日指導人員！', 'warning');
+        return;
+      }
+      if (learnedChecked.length === 0 && !learnedNote) {
+        showToast('請至少勾選一項今日所學內容，或填寫補充說明！', 'warning');
+        return;
+      }
+      if (!traineeFeedback || !mentorFeedback) {
+        showToast('請選擇學習人員回饋與指導人員回饋！', 'warning');
+        return;
+      }
+
+      const stageObj = STAGES_CONFIG.find(s => s.id === stageId) || STAGES_CONFIG[0];
+      const unfamiliarList = Array.from(dailySelectedUnfamiliarSet);
+      const unfamiliarOtherItems = unfamiliarOtherRaw
+        ? unfamiliarOtherRaw.split(/[、,，\n]+/).map(s => s.trim()).filter(Boolean)
+        : [];
+      const allUnfamiliar = [...unfamiliarList, ...unfamiliarOtherItems];
+
+      const record = {
+        id: editId || `DLOG-${Date.now()}`,
+        date,
+        traineeId: trainee.id,
+        traineeName: trainee.name,
+        empId: trainee.empId,
+        mentorName,
+        stageId,
+        stageTitle: stageObj.title,
+        learnedItems: learnedChecked,
+        learnedNote,
+        traineeFeedback,
+        traineeFeedbackNote,
+        mentorFeedback,
+        mentorFeedbackNote,
+        unfamiliarItems: unfamiliarList,
+        unfamiliarOther: unfamiliarOtherRaw,
+        allUnfamiliar,
+        updatedAt: new Date().toISOString()
+      };
+
+      if (editId) {
+        const idx = dailyLearningLogs.findIndex(r => r.id === editId);
+        if (idx !== -1) {
+          dailyLearningLogs[idx] = record;
+        } else {
+          dailyLearningLogs.unshift(record);
+        }
+        showToast(`已更新 ${trainee.name}（${date}）的每日學習紀錄！`);
+      } else {
+        dailyLearningLogs.unshift(record);
+        // 同步摘要至該員的詳細學習歷程回饋紀錄
+        if (!Array.isArray(trainee.feedbackHistory)) trainee.feedbackHistory = [];
+        const learnedSummary = [...learnedChecked, ...(learnedNote ? [learnedNote] : [])].join('、');
+        const unfamSummary = allUnfamiliar.length > 0 ? `；尚不熟悉：${allUnfamiliar.join('、')}` : '；目前皆已熟悉';
+        trainee.feedbackHistory.unshift({
+          date: date,
+          mentor: mentorName,
+          tag: allUnfamiliar.length > 0 ? '每日追蹤' : '每日達標',
+          text: `【每日紀錄｜${stageObj.title}】所學：${learnedSummary}｜學員回饋：${traineeFeedback}${traineeFeedbackNote ? `（${traineeFeedbackNote}）` : ''}｜指導員回饋：${mentorFeedback}${mentorFeedbackNote ? `（${mentorFeedbackNote}）` : ''}${unfamSummary}`
+        });
+        showToast(`已成功儲存 ${trainee.name}（${date}）的每日學習紀錄！`);
+      }
+
+      // 依日期由新到舊排序
+      dailyLearningLogs.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+      persistDailyLearningLogs();
+      resetDailyLogForm();
+      renderDailyLogTable();
+      updateDailyLogStats();
+    }
+
+    function resetDailyLogForm() {
+      const form = document.getElementById('dailyLogForm');
+      if (form) form.reset();
+      const editIdEl = document.getElementById('daily-log-edit-id');
+      if (editIdEl) editIdEl.value = '';
+      const dateEl = document.getElementById('daily-log-date');
+      if (dateEl) dateEl.value = getTodayDateString();
+      const heading = document.getElementById('dailylog-form-heading');
+      if (heading) heading.innerText = '新增每日學習狀況及進度紀錄';
+      const editBadge = document.getElementById('dailylog-edit-badge');
+      if (editBadge) editBadge.classList.add('hidden');
+      const submitBtn = document.getElementById('dailylog-submit-btn');
+      if (submitBtn) submitBtn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> 儲存今日學習紀錄`;
+
+      dailySelectedUnfamiliarSet.clear();
+      setDailyUnfamiliarScope('stage');
+      onDailyLogTraineeChange();
+    }
+
+    function editDailyLog(logId) {
+      const rec = dailyLearningLogs.find(r => r.id === logId);
+      if (!rec) return;
+
+      document.getElementById('daily-log-edit-id').value = rec.id;
+      document.getElementById('daily-log-date').value = rec.date || getTodayDateString();
+      document.getElementById('daily-log-trainee').value = rec.traineeId || '';
+      document.getElementById('daily-log-stage').value = String(rec.stageId || 1);
+
+      populateDailyLogMentorDropdown(rec.stageId || 1, rec.traineeId || null, rec.mentorName || '');
+      renderDailyLearnedCheckboxes(rec.stageId || 1, rec.learnedItems || []);
+      document.getElementById('daily-log-learned-note').value = rec.learnedNote || '';
+      document.getElementById('daily-log-trainee-fb').value = rec.traineeFeedback || '';
+      document.getElementById('daily-log-trainee-fb-note').value = rec.traineeFeedbackNote || '';
+      document.getElementById('daily-log-mentor-fb').value = rec.mentorFeedback || '';
+      document.getElementById('daily-log-mentor-fb-note').value = rec.mentorFeedbackNote || '';
+
+      dailySelectedUnfamiliarSet = new Set(rec.unfamiliarItems || []);
+      document.getElementById('daily-log-unfamiliar-other').value = rec.unfamiliarOther || '';
+
+      // 若有勾選跨階段不熟悉事項，自動展開全部階段方便檢視編輯
+      const activeStageShort = (STAGES_CONFIG.find(s => s.id === Number(rec.stageId || 1))?.title || '').split(':')[1]?.trim() || '';
+      const hasCrossStage = (rec.unfamiliarItems || []).some(v => !v.startsWith(`${activeStageShort}：`));
+      setDailyUnfamiliarScope(hasCrossStage ? 'all' : 'stage');
+
+      document.getElementById('dailylog-form-heading').innerText = `編輯每日學習紀錄（${rec.traineeName}｜${rec.date}）`;
+      document.getElementById('dailylog-edit-badge').classList.remove('hidden');
+      document.getElementById('dailylog-submit-btn').innerHTML = `<i class="fa-solid fa-check"></i> 更新此筆紀錄`;
+
+      document.getElementById('dailyLogForm')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function deleteDailyLog(logId) {
+      const rec = dailyLearningLogs.find(r => r.id === logId);
+      if (!rec) return;
+      if (!confirm(`確定要刪除「${rec.traineeName}」於 ${rec.date} 的每日學習紀錄嗎？`)) return;
+      dailyLearningLogs = dailyLearningLogs.filter(r => r.id !== logId);
+      persistDailyLearningLogs();
+      renderDailyLogTable();
+      updateDailyLogStats();
+      showToast('已刪除該筆每日學習紀錄', 'info');
+    }
+
+    function updateDailyLogStats() {
+      const today = getTodayDateString();
+      const total = dailyLearningLogs.length;
+      const todayCount = dailyLearningLogs.filter(r => r.date === today).length;
+      const unfamCount = dailyLearningLogs.filter(r => (r.allUnfamiliar || []).length > 0).length;
+
+      const totalEl = document.getElementById('dailylog-stat-total');
+      const todayEl = document.getElementById('dailylog-stat-today');
+      const unfamEl = document.getElementById('dailylog-stat-unfamiliar');
+      if (totalEl) totalEl.innerHTML = `${total} <span class="text-xs font-medium text-slate-400">筆</span>`;
+      if (todayEl) todayEl.innerHTML = `${todayCount} <span class="text-xs font-medium text-slate-400">筆</span>`;
+      if (unfamEl) unfamEl.innerHTML = `${unfamCount} <span class="text-xs font-medium text-slate-400">筆</span>`;
+      updateDailyLogNavBadge();
+    }
+
+    function getFilteredDailyLogs() {
+      const traineeFilter = document.getElementById('dailylog-filter-trainee')?.value || 'ALL';
+      const stageFilter = document.getElementById('dailylog-filter-stage')?.value || 'ALL';
+      const unfamFilter = document.getElementById('dailylog-filter-unfamiliar')?.value || 'ALL';
+      const kw = (document.getElementById('dailylog-filter-keyword')?.value || '').trim().toLowerCase();
+
+      return dailyLearningLogs.filter(r => {
+        if (traineeFilter !== 'ALL' && r.traineeId !== traineeFilter) return false;
+        if (stageFilter !== 'ALL' && String(r.stageId) !== stageFilter) return false;
+        const hasUnfam = (r.allUnfamiliar || []).length > 0;
+        if (unfamFilter === 'HAS_UNFAMILIAR' && !hasUnfam) return false;
+        if (unfamFilter === 'ALL_FAMILIAR' && hasUnfam) return false;
+        if (kw) {
+          const hay = [
+            r.date, r.traineeName, r.empId, r.mentorName, r.stageTitle,
+            ...(r.learnedItems || []), r.learnedNote,
+            r.traineeFeedback, r.traineeFeedbackNote,
+            r.mentorFeedback, r.mentorFeedbackNote,
+            ...(r.allUnfamiliar || [])
+          ].join(' ').toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+    }
+
+    function getFeedbackPillStyle(text) {
+      if (!text) return 'bg-slate-100 text-slate-600 border-slate-200';
+      if (text.includes('完全理解') || text.includes('表現優秀') || text.includes('獨立作業標準') || text.includes('已達標') || text.includes('準備好')) {
+        return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+      }
+      if (text.includes('正常') || text.includes('大致掌握')) {
+        return 'bg-sky-50 text-sky-800 border-sky-200';
+      }
+      if (text.includes('無法獨立') || text.includes('仍有疑問') || text.includes('延長')) {
+        return 'bg-rose-50 text-rose-700 border-rose-200';
+      }
+      return 'bg-amber-50 text-amber-800 border-amber-200';
+    }
+
+    function renderDailyLogTable() {
+      const tbody = document.getElementById('dailyLogTableBody');
+      const emptyState = document.getElementById('dailyLogEmptyState');
+      if (!tbody) return;
+
+      const list = getFilteredDailyLogs();
+      tbody.innerHTML = '';
+
+      if (list.length === 0) {
+        if (emptyState) emptyState.classList.remove('hidden');
+        return;
+      }
+      if (emptyState) emptyState.classList.add('hidden');
+
+      tbody.innerHTML = list.map(r => {
+        const learnedTags = (r.learnedItems || []).map(item =>
+          `<span class="inline-block px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-semibold">${escapeDailyHtml(item)}</span>`
+        ).join('');
+        const learnedNoteHtml = r.learnedNote
+          ? `<div class="text-[11px] text-slate-500 mt-1"><i class="fa-regular fa-note-sticky mr-1"></i>${escapeDailyHtml(r.learnedNote)}</div>`
+          : '';
+
+        const unfamList = r.allUnfamiliar || [];
+        const unfamHtml = unfamList.length > 0
+          ? `<div class="flex flex-wrap gap-1">${unfamList.map(u => `<span class="inline-block px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold">${escapeDailyHtml(u)}</span>`).join('')}</div>`
+          : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold whitespace-nowrap"><i class="fa-solid fa-circle-check text-[10px]"></i> 皆已熟悉</span>`;
+
+        const traineeFbStyle = getFeedbackPillStyle(r.traineeFeedback);
+        const mentorFbStyle = getFeedbackPillStyle(r.mentorFeedback);
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition align-top">
+            <td class="py-3 px-3.5 font-mono text-slate-600 whitespace-nowrap">${escapeDailyHtml(r.date)}</td>
+            <td class="py-3 px-3.5 font-bold text-slate-800 whitespace-nowrap">
+              <button type="button" onclick="openDetailModal('${escapeDailyHtml(r.traineeId)}')" class="text-emerald-800 hover:underline whitespace-nowrap inline-flex items-center gap-1">
+                <span class="whitespace-nowrap">${escapeDailyHtml(r.traineeName)}</span>
+                <span class="text-[10px] font-mono text-slate-400 font-normal">${escapeDailyHtml(r.empId)}</span>
+              </button>
+            </td>
+            <td class="py-3 px-3.5 font-semibold text-slate-700 whitespace-nowrap">${escapeDailyHtml(r.mentorName)}</td>
+            <td class="py-3 px-3.5 min-w-[210px] max-w-[300px]">
+              <div class="mb-1">
+                <span class="inline-block px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-extrabold whitespace-nowrap">${escapeDailyHtml(r.stageTitle)}</span>
+              </div>
+              <div class="flex flex-wrap gap-1">${learnedTags}</div>
+              ${learnedNoteHtml}
+            </td>
+            <td class="py-3 px-3.5 min-w-[165px] max-w-[220px]">
+              <span class="inline-block px-2 py-1 rounded-lg border text-[11px] font-bold leading-snug ${traineeFbStyle}">${escapeDailyHtml(r.traineeFeedback)}</span>
+              ${r.traineeFeedbackNote ? `<div class="text-[11px] text-slate-500 mt-1">${escapeDailyHtml(r.traineeFeedbackNote)}</div>` : ''}
+            </td>
+            <td class="py-3 px-3.5 min-w-[165px] max-w-[220px]">
+              <span class="inline-block px-2 py-1 rounded-lg border text-[11px] font-bold leading-snug ${mentorFbStyle}">${escapeDailyHtml(r.mentorFeedback)}</span>
+              ${r.mentorFeedbackNote ? `<div class="text-[11px] text-slate-500 mt-1">${escapeDailyHtml(r.mentorFeedbackNote)}</div>` : ''}
+            </td>
+            <td class="py-3 px-3.5 min-w-[190px] max-w-[270px]">
+              ${unfamHtml}
+            </td>
+            <td class="py-3 px-3.5 text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" onclick="editDailyLog('${escapeDailyHtml(r.id)}')" title="編輯此筆紀錄"
+                  class="p-1.5 rounded-lg text-slate-500 hover:text-emerald-800 hover:bg-emerald-50 transition">
+                  <i class="fa-solid fa-pen text-xs"></i>
+                </button>
+                <button type="button" onclick="deleteDailyLog('${escapeDailyHtml(r.id)}')" title="刪除此筆紀錄"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                  <i class="fa-regular fa-trash-can text-xs"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportDailyLogsToExcel() {
+      const list = getFilteredDailyLogs();
+      if (list.length === 0) {
+        showToast('目前沒有可匯出的每日學習紀錄！', 'warning');
+        return;
+      }
+      if (typeof XLSX === 'undefined') {
+        showToast('Excel 元件尚未載入完成，請稍後再試！', 'warning');
+        return;
+      }
+      const rows = list.map(r => ({
+        '紀錄日期': r.date,
+        '人員名稱': r.traineeName,
+        '員工編號': r.empId,
+        '今日指導人員': r.mentorName,
+        '所學階段': r.stageTitle,
+        '今日所學項目': (r.learnedItems || []).join('、'),
+        '所學補充說明': r.learnedNote || '',
+        '學習人員回饋': r.traineeFeedback + (r.traineeFeedbackNote ? `（${r.traineeFeedbackNote}）` : ''),
+        '指導人員回饋': r.mentorFeedback + (r.mentorFeedbackNote ? `（${r.mentorFeedbackNote}）` : ''),
+        '目前尚還不熟悉的事項': (r.allUnfamiliar || []).length > 0 ? r.allUnfamiliar.join('、') : '皆已熟悉'
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, '每日學習紀錄');
+      XLSX.writeFile(wb, `每日學習進度紀錄_${getTodayDateString()}.xlsx`);
+      showToast(`已成功匯出 ${rows.length} 筆每日學習紀錄 Excel！`);
+    }
+
     // 初始化載入
     window.onload = function () {
+      loadDailyLearningLogs();
+      updateDailyLogNavBadge();
       renderTraineeTable();
       renderSopSection(1);
     };
