@@ -2024,7 +2024,243 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
           <p class="mb-3 text-slate-600">後勤數據建立樞紐，講求盲打品號熟練度、快捷鍵速度與備註精確。</p>
           <ul class="list-disc pl-5 space-y-2 text-slate-700">
             <li>
-              <strong>品號認識：</strong> 熟練掌握各系列原物料、規格品及禮盒之品號編碼邏輯（如類別碼、規格碼），嚴格核對品號後三碼規格，能精準辨識並盲打品號，不得僅憑中文名稱模糊搜尋，避免建立錯誤品名與規格。以下為完整<strong>「代碼分類」品號對照表</strong>（同步自 Google 試算表第一個分頁「代碼分類」）：
+              <strong>品號認識：</strong> 熟練掌握各系列原物料、半成品、成品與包材之品號編碼邏輯，能精準辨識並盲打品號，不得僅憑中文名稱模糊搜尋，避免建立錯誤品名、通路或認證規格。
+
+              <!-- 打單品號編碼規律與實戰速記規則（交叉比對 ERP代號.xlsx × 品項資料管理.xlsx 共 1,059 筆） -->
+              <div class="mt-2.5 mb-3 bg-gradient-to-br from-teal-50/80 via-white to-sky-50/70 border border-teal-200 rounded-2xl p-4 shadow-2xs space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-teal-100 pb-2.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-extrabold text-teal-950 flex items-center gap-1.5">
+                      <i class="fa-solid fa-key text-teal-600"></i> 打單品號編碼規律與實戰速記規則
+                    </span>
+                    <span class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-900 border border-teal-200 text-[10px] font-bold">
+                      交叉比對《ERP代號.xlsx》×《品項資料管理.xlsx》1,059 筆全品項
+                    </span>
+                  </div>
+                  <span class="text-[11px] font-semibold text-slate-500">標準生鮮品號共 9 碼（571 項）＋ 特殊 6～8 碼（488 項）</span>
+                </div>
+
+                <!-- 1. 視覺化 9 碼結構拆解公式 -->
+                <div class="bg-white border border-slate-200/90 rounded-xl p-3.5 space-y-2.5">
+                  <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                    <span class="w-5 h-5 rounded-full bg-teal-700 text-white text-[10px] flex items-center justify-center">1</span>
+                    標準生鮮品號「9 碼六段結構」一秒拆解（以 <span class="font-mono text-rose-600">A010A0101</span> 香菇［大］為例）
+                  </div>
+                  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-center">
+                    <div class="rounded-xl border border-rose-200 bg-rose-50/80 p-2">
+                      <div class="text-[10px] font-bold text-rose-700">第 1 碼</div>
+                      <div class="text-lg font-mono font-extrabold text-rose-600 leading-tight my-0.5">A</div>
+                      <div class="text-[11px] font-bold text-slate-800">大類英文</div>
+                      <div class="text-[10px] text-slate-500">A=菇類</div>
+                    </div>
+                    <div class="rounded-xl border border-amber-200 bg-amber-50/80 p-2">
+                      <div class="text-[10px] font-bold text-amber-800">第 2～3 碼</div>
+                      <div class="text-lg font-mono font-extrabold text-amber-700 leading-tight my-0.5">01</div>
+                      <div class="text-[11px] font-bold text-slate-800">品項序號</div>
+                      <div class="text-[10px] text-slate-500">01=香菇</div>
+                    </div>
+                    <div class="rounded-xl border border-sky-200 bg-sky-50/80 p-2">
+                      <div class="text-[10px] font-bold text-sky-800">第 4 碼</div>
+                      <div class="text-lg font-mono font-extrabold text-sky-700 leading-tight my-0.5">0</div>
+                      <div class="text-[11px] font-bold text-slate-800">通路客群碼</div>
+                      <div class="text-[10px] text-slate-500">0一般 / 1家福 / 2好市多 / 3全聯</div>
+                    </div>
+                    <div class="rounded-xl border border-purple-200 bg-purple-50/80 p-2">
+                      <div class="text-[10px] font-bold text-purple-800">第 5～6 碼</div>
+                      <div class="text-lg font-mono font-extrabold text-purple-700 leading-tight my-0.5">A0</div>
+                      <div class="text-[11px] font-bold text-slate-800">等級／規格</div>
+                      <div class="text-[10px] text-slate-500">A0=大/A、00=無分級</div>
+                    </div>
+                    <div class="rounded-xl border border-emerald-200 bg-emerald-50/80 p-2">
+                      <div class="text-[10px] font-bold text-emerald-800">第 7 碼</div>
+                      <div class="text-lg font-mono font-extrabold text-emerald-700 leading-tight my-0.5">1</div>
+                      <div class="text-[11px] font-bold text-slate-800">認證／半成品</div>
+                      <div class="text-[10px] text-slate-500">1一般 / 2履歷 / 3有機</div>
+                    </div>
+                    <div class="rounded-xl border border-slate-300 bg-slate-100/80 p-2">
+                      <div class="text-[10px] font-bold text-slate-600">第 8～9 碼</div>
+                      <div class="text-lg font-mono font-extrabold text-slate-800 leading-tight my-0.5">01</div>
+                      <div class="text-[11px] font-bold text-slate-800">細項流水碼</div>
+                      <div class="text-[10px] text-slate-500">01主品 / 02~16包裝農場</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 2. 四大核心記憶規律 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                  <!-- 規律一：第 1 碼大類英文 -->
+                  <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
+                    <div class="font-extrabold text-rose-800 flex items-center gap-1.5">
+                      <i class="fa-solid fa-font text-rose-600"></i> 規律 ① 第 1 碼「大類英文字首」（15 類）
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 text-[11px]">
+                      <span class="px-2 py-0.5 rounded-md bg-rose-50 border border-rose-200 font-bold"><b class="font-mono text-rose-600">A</b> 菇類(278)</span>
+                      <span class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 font-semibold"><b class="font-mono text-emerald-700">B</b> 芽菜</span>
+                      <span class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 font-semibold"><b class="font-mono text-emerald-700">C</b> 根菜</span>
+                      <span class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 font-semibold"><b class="font-mono text-emerald-700">D</b> 莖菜</span>
+                      <span class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 font-semibold"><b class="font-mono text-emerald-700">E</b> 瓜菜</span>
+                      <span class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 font-semibold"><b class="font-mono text-emerald-700">G</b> 果菜</span>
+                      <span class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 font-semibold"><b class="font-mono text-emerald-700">J</b> 葉菜</span>
+                      <span class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 font-semibold"><b class="font-mono text-emerald-700">K</b> 包葉菜</span>
+                      <span class="px-2 py-0.5 rounded-md bg-lime-50 border border-lime-200 font-bold"><b class="font-mono text-lime-700">T</b> 生菜(42)</span>
+                      <span class="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 font-semibold"><b class="font-mono text-amber-700">L</b> 雜糧特用</span>
+                      <span class="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 font-semibold"><b class="font-mono text-amber-700">M</b> 水果</span>
+                      <span class="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 font-semibold"><b class="font-mono text-amber-700">P</b> 花草</span>
+                      <span class="px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200 font-semibold"><b class="font-mono text-indigo-700">Q</b> 截切</span>
+                      <span class="px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200 font-semibold"><b class="font-mono text-indigo-700">R</b> 加工品</span>
+                      <span class="px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200 font-semibold"><b class="font-mono text-indigo-700">S</b> 堅果/藻類/組合</span>
+                    </div>
+                  </div>
+
+                  <!-- 規律二：第 4 碼通路客群碼 -->
+                  <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-1.5">
+                    <div class="font-extrabold text-sky-900 flex items-center gap-1.5">
+                      <i class="fa-solid fa-store text-sky-600"></i> 規律 ② 第 4 碼「通路／客群碼」秒切賣場
+                    </div>
+                    <ul class="space-y-1 text-[11px] text-slate-700">
+                      <li><span class="inline-block w-5 text-center font-mono font-extrabold rounded bg-sky-100 text-sky-800 mr-1">0</span><strong>一般／餐飲／盤商／團膳</strong>（最常用，392 項；如 <code class="font-mono text-rose-600">A010</code>～<code class="font-mono text-rose-600">A090</code>）</li>
+                      <li><span class="inline-block w-5 text-center font-mono font-extrabold rounded bg-blue-100 text-blue-800 mr-1">1</span><strong>家樂福體系</strong>（含家福 / BIO / Mia / PLB / CQL，151 項；如 <code class="font-mono">A01100201</code>）</li>
+                      <li><span class="inline-block w-5 text-center font-mono font-extrabold rounded bg-rose-100 text-rose-800 mr-1">2</span><strong>好市多 Costco</strong>（18 項；如 <code class="font-mono">A01200201</code> 好市多-履歷香菇）</li>
+                      <li><span class="inline-block w-5 text-center font-mono font-extrabold rounded bg-indigo-100 text-indigo-800 mr-1">3</span><strong>全聯</strong>（10 項；如 <code class="font-mono">A01300101</code> 全聯-香菇）</li>
+                    </ul>
+                    <p class="text-[10px] text-sky-800 bg-sky-50 rounded-lg px-2 py-1 font-medium">
+                      💡 <b>實戰解惑</b>：為何《ERP代號.xlsx》藍底寫 4 碼（A010），其他寫 3 碼（A10）？其實皆為「前 3 碼品項＋第 4 碼通路 0」，打賣場單只要把第 4 碼改 <b>1 / 2 / 3</b> 即可！
+                    </p>
+                  </div>
+
+                  <!-- 規律三：第 5~6 碼等級規格 -->
+                  <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-1.5">
+                    <div class="font-extrabold text-purple-900 flex items-center gap-1.5">
+                      <i class="fa-solid fa-layer-group text-purple-600"></i> 規律 ③ 第 5～6 碼「等級／規格碼」
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5 text-[11px] text-slate-700">
+                      <div class="bg-slate-50 rounded-lg px-2 py-1"><b class="font-mono text-purple-700">00</b>：無分級／盒裝標準品</div>
+                      <div class="bg-slate-50 rounded-lg px-2 py-1"><b class="font-mono text-purple-700">A0～E0</b>：大/中/小/小小/下</div>
+                      <div class="bg-slate-50 rounded-lg px-2 py-1"><b class="font-mono text-purple-700">1A/1B/1D</b>：A+ / B+ / 大D</div>
+                      <div class="bg-slate-50 rounded-lg px-2 py-1"><b class="font-mono text-purple-700">C1 / D1</b>：小C / 小D</div>
+                      <div class="bg-slate-50 rounded-lg px-2 py-1"><b class="font-mono text-purple-700">NA/NB/NC</b>：NG／透品(A/B/C透)</div>
+                      <div class="bg-slate-50 rounded-lg px-2 py-1"><b class="font-mono text-purple-700">D2 / D3</b>：碎D / 下角料</div>
+                    </div>
+                  </div>
+
+                  <!-- 規律四：第 7 碼認證與半成品 +4 口訣 -->
+                  <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-1.5">
+                    <div class="font-extrabold text-emerald-900 flex items-center gap-1.5">
+                      <i class="fa-solid fa-certificate text-emerald-600"></i> 規律 ④ 第 7 碼「認證／半成品」+4 口訣
+                    </div>
+                    <div class="overflow-x-auto">
+                      <table class="w-full text-[11px] text-center border-collapse">
+                        <thead>
+                          <tr class="bg-emerald-50 text-emerald-900 font-bold">
+                            <th class="border border-emerald-200 py-1 px-1.5">認證類型</th>
+                            <th class="border border-emerald-200 py-1 px-1.5">一般(慣行)</th>
+                            <th class="border border-emerald-200 py-1 px-1.5">產銷履歷</th>
+                            <th class="border border-emerald-200 py-1 px-1.5">有機認證</th>
+                            <th class="border border-emerald-200 py-1 px-1.5">轉型期</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr class="bg-white">
+                            <td class="border border-slate-200 py-1 px-1.5 font-bold text-slate-700">成品碼</td>
+                            <td class="border border-slate-200 py-1 font-mono font-extrabold text-slate-800">1</td>
+                            <td class="border border-slate-200 py-1 font-mono font-extrabold text-sky-700">2</td>
+                            <td class="border border-slate-200 py-1 font-mono font-extrabold text-emerald-700">3</td>
+                            <td class="border border-slate-200 py-1 font-mono font-extrabold text-amber-700">4</td>
+                          </tr>
+                          <tr class="bg-amber-50/50">
+                            <td class="border border-slate-200 py-1 px-1.5 font-bold text-amber-900">半成品 (+4)</td>
+                            <td class="border border-slate-200 py-1 font-mono font-extrabold text-slate-800">5</td>
+                            <td class="border border-slate-200 py-1 font-mono font-extrabold text-sky-700">6</td>
+                            <td class="border border-slate-200 py-1 font-mono font-extrabold text-emerald-700">7</td>
+                            <td class="border border-slate-200 py-1 text-slate-400">—</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <p class="text-[10px] text-emerald-800 font-medium">
+                      ⚡ 口訣：<b>「1 一般、2 履歷、3 有機、4 轉型；半成品通通 +4 變 5、6、7！」</b>
+                    </p>
+                  </div>
+                </div>
+
+                <!-- 3. 實戰拆解範例對照 + 非 9 碼特殊字首 -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs">
+                  <!-- 真實對照範例 -->
+                  <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
+                    <div class="font-extrabold text-slate-800 flex items-center gap-1.5">
+                      <i class="fa-solid fa-magnifying-glass-chart text-teal-600"></i> 實戰拆解範例（一看就懂）
+                    </div>
+                    <div class="overflow-x-auto">
+                      <table class="w-full text-[11px] text-left border-collapse">
+                        <thead>
+                          <tr class="bg-slate-100 text-slate-600 font-bold">
+                            <th class="border border-slate-200 py-1 px-2">完整品號</th>
+                            <th class="border border-slate-200 py-1 px-2">對應品名</th>
+                            <th class="border border-slate-200 py-1 px-2">拆解邏輯</th>
+                          </tr>
+                        </thead>
+                        <tbody class="text-slate-700">
+                          <tr>
+                            <td class="border border-slate-200 py-1 px-2 font-mono font-bold"><span class="text-rose-600">A010</span>A0<span class="text-emerald-700">1</span>01</td>
+                            <td class="border border-slate-200 py-1 px-2">香菇［大］</td>
+                            <td class="border border-slate-200 py-1 px-2">菇/香菇＋一般＋大＋一般＋01</td>
+                          </tr>
+                          <tr class="bg-sky-50/40">
+                            <td class="border border-slate-200 py-1 px-2 font-mono font-bold"><span class="text-rose-600">A010</span>A0<span class="text-sky-700">2</span>01</td>
+                            <td class="border border-slate-200 py-1 px-2">履歷香菇［大］</td>
+                            <td class="border border-slate-200 py-1 px-2">第 7 碼改 <b>2</b> ＝ 產銷履歷</td>
+                          </tr>
+                          <tr class="bg-emerald-50/40">
+                            <td class="border border-slate-200 py-1 px-2 font-mono font-bold"><span class="text-rose-600">A010</span>A0<span class="text-emerald-700">3</span>01</td>
+                            <td class="border border-slate-200 py-1 px-2">有機香菇［大］</td>
+                            <td class="border border-slate-200 py-1 px-2">第 7 碼改 <b>3</b> ＝ 有機認證</td>
+                          </tr>
+                          <tr>
+                            <td class="border border-slate-200 py-1 px-2 font-mono font-bold">A01<span class="text-sky-700">2</span>00<span class="text-amber-700">6</span>01</td>
+                            <td class="border border-slate-200 py-1 px-2">好市多-履歷香菇半成品</td>
+                            <td class="border border-slate-200 py-1 px-2">第 4 碼 <b>2</b>(好市多)＋第 7 碼 <b>6</b>(履歷半成品)</td>
+                          </tr>
+                          <tr>
+                            <td class="border border-slate-200 py-1 px-2 font-mono font-bold"><span class="text-rose-600">A020</span><span class="text-purple-700">1A</span>101</td>
+                            <td class="border border-slate-200 py-1 px-2">杏鮑菇A+</td>
+                            <td class="border border-slate-200 py-1 px-2">第 5~6 碼 <b>1A</b> ＝ A+ 加號等級</td>
+                          </tr>
+                          <tr>
+                            <td class="border border-slate-200 py-1 px-2 font-mono font-bold">T01<span class="text-sky-700">1</span>00<span class="text-emerald-700">3</span>01</td>
+                            <td class="border border-slate-200 py-1 px-2">家樂福-有機寶貝生菜</td>
+                            <td class="border border-slate-200 py-1 px-2">T01(貝比)＋<b>1</b>(家樂福)＋<b>3</b>(有機)</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <!-- 非 9 碼之 4 大特殊字首 -->
+                  <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
+                    <div class="font-extrabold text-slate-800 flex items-center gap-1.5">
+                      <i class="fa-solid fa-tags text-amber-600"></i> 非 9 碼之 4 大特殊字首（開特價／樣品／資材／費用單必認）
+                    </div>
+                    <div class="space-y-1.5 text-[11px] text-slate-700">
+                      <div class="p-2 rounded-lg bg-amber-50/70 border border-amber-200">
+                        <span class="font-mono font-extrabold text-amber-800 mr-1.5">TJ + 4碼</span>（共 57 項）<strong>特價品</strong>（如 <code class="font-mono">TJ0001</code>［特價品］杏鮑菇A）
+                      </div>
+                      <div class="p-2 rounded-lg bg-sky-50/70 border border-sky-200">
+                        <span class="font-mono font-extrabold text-sky-800 mr-1.5">SP + 4碼</span>（共 44 項）<strong>樣品 Sample</strong>（如 <code class="font-mono">SP0001</code>［樣品］真空金霜玉米）
+                      </div>
+                      <div class="p-2 rounded-lg bg-teal-50/70 border border-teal-200">
+                        <span class="font-mono font-extrabold text-teal-800 mr-1.5">Z01～Z11</span>（6 碼，208 項）<strong>包材與物流資材</strong>：
+                        <span class="text-[10px] text-slate-600 block mt-0.5">Z01 貼紙 ｜ Z02 托盤/盒 ｜ Z03 包裝袋 ｜ Z04 保鮮膜 ｜ Z05 袋膜 ｜ Z06 紙箱 ｜ Z07 袖套 ｜ Z08 套印標章 ｜ Z09 其他 ｜ <b>Z10 物流塑膠籃</b> ｜ <b>Z11 棧板</b></span>
+                      </div>
+                      <div class="p-2 rounded-lg bg-slate-100/90 border border-slate-200">
+                        <span class="font-mono font-extrabold text-slate-800 mr-1.5">9 開頭</span>（6～8 碼，179 項）<strong>雜項費用／折讓／代收付</strong>：
+                        <span class="text-[10px] text-slate-600 block mt-0.5">91 收入/代收付包材 ｜ 92 銷貨折讓退佣 ｜ 93 製造/委外費用 ｜ 94 營業費用 ｜ 99 代收付農產</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              以下為完整<strong>「代碼分類」品號對照表</strong>（同步自 Google 試算表第一個分頁「代碼分類」）：
               <div class="mt-2.5 mb-3 bg-slate-50 border border-slate-200 rounded-xl p-3.5 shadow-2xs">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                   <div class="flex flex-wrap items-center gap-2">
