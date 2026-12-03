@@ -94,6 +94,12 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
             class="tab-btn px-5 py-2 rounded-2xl font-bold text-xs md:text-sm bg-white text-slate-800 shadow-sm transition hover:scale-105 active:scale-95">
             首頁
           </button>
+          <button onclick="switchView('dailylog')" id="nav-dailylog"
+            class="tab-btn px-4 py-2 rounded-2xl font-medium text-xs md:text-sm bg-white/15 hover:bg-white/25 text-white border border-white/10 transition hover:scale-105 flex items-center gap-2">
+            <i class="fa-solid fa-calendar-check text-amber-300"></i> 每日學習紀錄
+            <span id="nav-dailylog-count"
+              class="px-1.5 py-0.2 rounded-full bg-white/20 text-[10px] font-bold">0</span>
+          </button>
           <button onclick="switchView('sop')" id="nav-sop"
             class="tab-btn px-4 py-2 rounded-2xl font-medium text-xs md:text-sm bg-white/15 hover:bg-white/25 text-white border border-white/10 transition hover:scale-105 flex items-center gap-2">
             <i class="fa-solid fa-book-open"></i> 教育訓練手冊 (SOP)
@@ -109,12 +115,6 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
           <button onclick="switchView('benchmark')" id="nav-benchmark"
             class="tab-btn px-4 py-2 rounded-2xl font-medium text-xs md:text-sm bg-white/15 hover:bg-white/25 text-white border border-white/10 transition hover:scale-105 flex items-center gap-2">
             <i class="fa-solid fa-chart-line text-emerald-300"></i> 進度基準值與曲線分析
-          </button>
-          <button onclick="switchView('dailylog')" id="nav-dailylog"
-            class="tab-btn px-4 py-2 rounded-2xl font-medium text-xs md:text-sm bg-white/15 hover:bg-white/25 text-white border border-white/10 transition hover:scale-105 flex items-center gap-2">
-            <i class="fa-solid fa-calendar-check text-amber-300"></i> 每日學習紀錄
-            <span id="nav-dailylog-count"
-              class="px-1.5 py-0.2 rounded-full bg-white/20 text-[10px] font-bold">0</span>
           </button>
         </div>
       </div>
@@ -4005,6 +4005,94 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
     // -------------------------------------------------------------------------
     // 8. SOP 手冊渲染邏輯 (含上方獨立「產品圖庫」入口)
     // -------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
+    // 8-0. SOP 挑秤品項資料與渲染 (來源：Google 試算表 挑秤品項 gid=0，共 47 項)
+    // -------------------------------------------------------------------------
+    let currentSopPickWeighCat = 'ALL';
+    const PICKWEIGH_ITEMS_DATA = [{"id":1,"code":"A01000104","name":"特挑香菇［7-9cm］","unit":"1KG/包","pack":"12KG/件","basket":"綠苔","zone":"63-6(R3)","raw":"大菇","pkg":"105*47/全透明袋(日燦袋)","tie":"藍色束繩","label":"成品外苔標示:製造日期/品項名稱","std":"1.7-9CM\n 2.勿畸形\n 3.排除異物、蚊蟲","client":"","cat":"香菇類","gray":false},{"id":2,"code":"A010A0101","name":"香菇［大］","unit":"1KG/包","pack":"12KG/件","basket":"雜苔","zone":"63-6(L2)","raw":"大菇","pkg":"105*47/全透明袋(日燦袋)","tie":"","label":"成品外苔標示:製造日期/品項名稱","std":"","client":"","cat":"香菇類","gray":false},{"id":3,"code":"A010A0102","name":"香菇［大-特］","unit":"3KG/包","pack":"15KG/件","basket":"藍苔","zone":"63-6(R8)","raw":"大菇","pkg":"綠園袋","tie":"藍色束繩","label":"成品外苔貼-[特選]/原料日期/挑選日期/人員","std":"1.7-9CM\n 2.圓、橢圓、均勻大小\n 3.排除異物、蚊蟲","client":"","cat":"香菇類","gray":false},{"id":4,"code":"A01000115","name":"香菇［條碼］","unit":"400g/盒","pack":"18盒/件","basket":"物流箱","zone":"63-6(L2)","raw":"大菇","pkg":"PP黑盒200x175x75/850入(香菇400g)LJ700/C277K-1","tie":"","label":"成品外苔標示:製造日期/品項名稱","std":"","client":"","cat":"香菇類","gray":false},{"id":5,"code":"A010B0104","name":"開源社-香菇［中］","unit":"1KG/包","pack":"10KG/件","basket":"雜苔","zone":"63-6(R3)","raw":"大菇/中菇","pkg":"105*47/全透明袋(日燦袋)","tie":"束繩","label":"成品外苔標示:製造日期/品項名稱","std":"1.勿畸形\n 2.排除異物、蚊蟲","client":"","cat":"香菇類","gray":false},{"id":6,"code":"A01000103","name":"日燦-特挑香菇［4.5-6.5cm］","unit":"1KG/包","pack":"12KG/件","basket":"日燦苔","zone":"63-6(R3)；超過15件，疊版上樓","raw":"中菇","pkg":"105*47/全透明袋(日燦袋)","tie":"束繩","label":"★需記錄農民/日期\n★每包貼製造批號\n★成品外苔標示:製作日期/製造批號","std":"1.4.5-6.5CM\n 2.勿畸形\n 3.排除異物、蚊蟲","client":"","cat":"香菇類","gray":false},{"id":7,"code":"A010B0101","name":"香菇［中］","unit":"600g/盒","pack":"12盒/件","basket":"藍苔","zone":"63-6(L9)","raw":"中菇","pkg":"PET透明盒250x182x75/400入(香菇600g)LJ1000/B153","tie":"","label":"成品外苔貼-[盒菇]/原料日期/挑選日期/人員","std":"1.4.5-6.5CM\n 2.圓、橢圓\n 3.排除異物、蚊蟲","client":"","cat":"香菇類","gray":false},{"id":8,"code":"A010B0102","name":"去蒂香菇［中］","unit":"3KG/包","pack":"15KG/件","basket":"藍苔","zone":"63-6(L12)","raw":"履歷中菇","pkg":"","tie":"","label":"成品外苔貼-原料日期/農民","std":"","client":"","cat":"香菇類","gray":false},{"id":9,"code":"A010B0103","name":"香菇［中-特］","unit":"3KG/包","pack":"15KG/件","basket":"藍苔","zone":"63-6(R8)","raw":"中菇","pkg":"綠園袋","tie":"","label":"成品外苔貼-[特選]/原料日期/挑選日期/人員","std":"1.5-6.5CM\n 2.圓、橢圓、均勻大小\n 3.排除異物、蚊蟲","client":"","cat":"香菇類","gray":false},{"id":10,"code":"A01000113","name":"生展-特挑香菇［5-7cm］","unit":"1KG/包","pack":"6KG/件","basket":"綠苔","zone":"63-6(R3)","raw":"中菇","pkg":"105*47/全透明袋(日燦袋)","tie":"","label":"成品外苔標示:製造日期/品項名稱","std":"1.5-7CM\n 2.勿畸形\n 3.排除異物、蚊蟲","client":"","cat":"香菇類","gray":false},{"id":11,"code":"A01000116","name":"台茂-特挑香菇［4-6cm]","unit":"1KG/包","pack":"12KG/件","basket":"雜苔","zone":"63-6(L2)；超過8件，疊版上樓","raw":"中菇","pkg":"OPP/2斤透明袋","tie":"[紅色]束口膠帶","label":"成品外苔標示:製造日期/品項名稱","std":"1.4-6CM\n 2.勿畸形\n 3.排除異物、蚊蟲","client":"","cat":"香菇類","gray":false},{"id":12,"code":"A01000105","name":"王品-特挑香菇［4-6cm］","unit":"1KG/包","pack":"12KG/件","basket":"萬鮮苔","zone":"63-6(R3)","raw":"小菇","pkg":"","tie":"","label":"成品外苔標示:製造日期/品項名稱","std":"1.4-6CM\n 2.勿畸形\n 3.排除異物、蚊蟲","client":"","cat":"香菇類","gray":false},{"id":13,"code":"A01000110","name":"生展-特挑香菇［4-6cm］","unit":"3KG/包","pack":"15KG/件","basket":"藍苔","zone":"63-6(R3)","raw":"小菇","pkg":"","tie":"","label":"成品外苔標示:製造日期/品項名稱","std":"1.4-6CM\n 2.排除異物、蚊蟲","client":"","cat":"香菇類","gray":false},{"id":14,"code":"A010C0102","name":"香菇［小-特］","unit":"3KG/包","pack":"15KG/件","basket":"藍苔","zone":"63-6(R8)","raw":"小菇","pkg":"綠園袋","tie":"","label":"成品外苔貼[特選]/原料日期/挑選日期/人員","std":"1.4-6CM\n 2.圓、橢圓、均勻大小\n 3.排除異物、蚊蟲","client":"","cat":"香菇類","gray":false},{"id":15,"code":"A010D0101","name":"香菇［小小］","unit":"300g/包","pack":"50包/件","basket":"物流箱；尾數綠園苔","zone":"63-6(L2)","raw":"小小","pkg":"OPP/325x135x55/30u/4.7g(菇蔬菜公版袋)","tie":"","label":"成品外苔標示:製造日期/品項名稱","std":"出貨客戶:大買家","client":"大買家","cat":"香菇類","gray":false},{"id":16,"code":"A010D0101","name":"香菇［小小］","unit":"500g/包","pack":"16包/件","basket":"雜苔(6格)","zone":"63-6(L2)","raw":"小小","pkg":"OPP/325x135x55/30u/4.7g(菇蔬菜公版袋)","tie":"[紅色]束口膠帶","label":"","std":"出貨客戶:大盤大","client":"大盤大","cat":"香菇類","gray":false},{"id":17,"code":"A010D0101","name":"香菇［小小］","unit":"600g/包","pack":"20包/件","basket":"雜苔(8格)","zone":"疊版上樓","raw":"小小","pkg":"OPP/2斤透明袋","tie":"[紅色]束口膠帶","label":"成品外苔標示:製造日期/品項名稱/(貼標/未貼標)","std":"出貨客戶:雲雀","client":"雲雀","cat":"香菇類","gray":false},{"id":18,"code":"A030A0101","name":"木耳［大］","unit":"5斤/包","pack":"10包/件","basket":"藍苔","zone":"63-6(L4)","raw":"有機木耳A/大耳","pkg":"杏鮑菇袋","tie":"","label":"成品外苔貼-[木耳]/原料日期/挑選日期/農場(有機/一般)","std":"8CM以上","client":"","cat":"其他菇類/乾香菇","gray":false},{"id":19,"code":"A030A0103","name":"輕井澤-木耳［大］","unit":"5斤/包","pack":"10包/件","basket":"藍苔","zone":"63-6(L4)","raw":"有機木耳A/大耳","pkg":"PE/5斤透明袋","tie":"[藍色]束口膠帶","label":"成品外苔標示:製造日期/品項名稱","std":"","client":"","cat":"其他菇類/乾香菇","gray":false},{"id":20,"code":"A030B0101","name":"木耳［小］","unit":"1斤/包","pack":"30包/件","basket":"橘苔","zone":"63-6(L4)","raw":"有機木耳B","pkg":"OPP/1斤透明袋","tie":"[黃色]束口膠帶","label":"成品外苔貼-[木耳]/原料日期/挑選日期/農場(有機/一般)","std":"","client":"","cat":"其他菇類/乾香菇","gray":false},{"id":21,"code":"A04000304","name":"有機銀耳［袋裝］","unit":"150g/包","pack":"50包/件","basket":"綠苔","zone":"63-6(L2)","raw":"銀耳","pkg":"PET12+PE80/160×210×45/2100入(有機銀耳夾鏈袋150g)","tie":"","label":"成品外苔標示:製造日期/品項名稱","std":"","client":"","cat":"其他菇類/乾香菇","gray":false},{"id":22,"code":"A070B0101","name":"雪白菇B","unit":"500g/包","pack":"20包/件","basket":"萬鮮苔","zone":"63-6(L2)","raw":"雪白菇B","pkg":"OPP/2斤透明袋","tie":"[紅色]束口膠帶","label":"成品外苔標示:製造日期/品項名稱","std":"原料僅能使用[元隆]","client":"","cat":"其他菇類/乾香菇","gray":false},{"id":23,"code":"B01000101","name":"小豆苗","unit":"1KG/包","pack":"8包/件","basket":"橘苔","zone":"63-6(L11)","raw":"小豆苗","pkg":"OPP/2斤透明袋","tie":"[紅色]束口膠帶","label":"成品外苔貼-[苜蓿]/原料日期/挑選日期","std":"","client":"","cat":"蔬菜/雜糧/截切","gray":false},{"id":24,"code":"B02000101","name":"苜蓿芽","unit":"1KG/包","pack":"5包/件","basket":"橘苔","zone":"63-6(L11)","raw":"苜蓿芽","pkg":"PE/5斤透明袋","tie":"?","label":"成品外苔貼-[小豆]/原料日期/挑選日期","std":"","client":"","cat":"蔬菜/雜糧/截切","gray":false},{"id":25,"code":"E020B0101","name":"小黃瓜","unit":"600g/包","pack":"10包/件","basket":"橘苔","zone":"63-5低溫倉(左)","raw":"小黃瓜","pkg":"PE/洞洞袋","tie":"[紅色]束口膠帶","label":"成品外苔貼-[小黃瓜]/原料日期/挑選日期","std":"","client":"","cat":"蔬菜/雜糧/截切","gray":false},{"id":26,"code":"G030A0101","name":"牛番茄L","unit":"1公斤/包","pack":"8包/件","basket":"橘苔","zone":"63-6(R11)","raw":"牛番茄L/履歷牛番茄L","pkg":"PE/洞洞袋","tie":"[藍色]束口膠帶","label":"成品外苔貼-[牛番茄L]/原料日期/挑選日期","std":"1.待處理(袋裝):爛掉出水發霉\n 2.特價牛番茄[裝回原苔]:軟、撞傷、發皺","client":"","cat":"果菜類(番茄/辣椒/彩椒)","gray":false},{"id":27,"code":"G030B0101","name":"牛番茄M","unit":"1公斤/包","pack":"15包/件","basket":"藍苔","zone":"63-6(R11)","raw":"牛番茄M/履歷牛番茄M","pkg":"PE/洞洞袋","tie":"[紅色]束口膠帶","label":"成品外苔貼-[牛番茄M]/原料日期/挑選日期","std":"1.待處理(袋裝):爛掉出水發霉\n 2.特價牛番茄[裝回原苔]:軟、撞傷、發皺","client":"","cat":"果菜類(番茄/辣椒/彩椒)","gray":false},{"id":28,"code":"G030C0101","name":"牛番茄S","unit":"1公斤/包","pack":"15包/件","basket":"藍苔","zone":"63-6(R11)","raw":"牛番茄S/履歷牛番茄S","pkg":"PE/洞洞袋","tie":"[黃色]束口膠帶","label":"成品外苔貼-[牛番茄S]/原料日期/挑選日期","std":"1.待處理(袋裝):爛掉出水發霉\n 2.特價牛番茄[裝回原苔]:軟、撞傷、發皺","client":"","cat":"果菜類(番茄/辣椒/彩椒)","gray":false},{"id":29,"code":"G04000104","name":"大辣椒","unit":"600g/包","pack":"16包/件","basket":"綠苔","zone":"63-6(R11)","raw":"進口大辣椒","pkg":"OPP/2斤透明袋","tie":"[藍色]束口膠帶","label":"成品外苔貼-[大辣椒]/原料日期/挑選日期","std":"特價辣椒:軟、發皺、破損","client":"","cat":"果菜類(番茄/辣椒/彩椒)","gray":false},{"id":30,"code":"G04000105","name":"小辣椒","unit":"600g/包","pack":"16包/件","basket":"綠苔","zone":"63-6(R11)","raw":"進口朝天椒","pkg":"OPP/2斤透明袋","tie":"[黃色]束口膠帶","label":"成品外苔貼-[小辣椒]/原料日期/挑選日期","std":"特價辣椒:軟、發皺、破損","client":"","cat":"果菜類(番茄/辣椒/彩椒)","gray":false},{"id":31,"code":"G04000108","name":"去蒂小辣椒","unit":"600g/包","pack":"16包/件","basket":"綠苔","zone":"63-6(R11)","raw":"進口朝天椒","pkg":"OPP/2斤透明袋","tie":"[白色]束口膠帶","label":"成品外苔貼-[去蒂小辣椒]/原料日期/挑選日期","std":"特價辣椒:軟、發皺、破損","client":"","cat":"果菜類(番茄/辣椒/彩椒)","gray":false},{"id":32,"code":"G04000106","name":"辣椒片","unit":"300g/包","pack":"20包/件","basket":"","zone":"","raw":"","pkg":"","tie":"","label":"","std":"","client":"","cat":"果菜類(番茄/辣椒/彩椒)","gray":true},{"id":33,"code":"L010C0101","name":"日本紅春香地瓜S","unit":"5入/包","pack":"","basket":"綠苔","zone":"63-5低溫倉(右)","raw":"日本紅春香地瓜S","pkg":"紅椿地瓜袋","tie":"[紅色]束口膠帶","label":"成品貼上每包重量至小數點第2位","std":"","client":"","cat":"蔬菜/雜糧/截切","gray":false},{"id":34,"code":"R07000103","name":"生鮮蒜仁","unit":"3KG/包","pack":"6包/苔","basket":"藍苔","zone":"63-6(L2)","raw":"蒜仁","pkg":"PE/5斤透明袋","tie":"[紅色]束口膠帶","label":"","std":"","client":"","cat":"蔬菜/雜糧/截切","gray":false},{"id":35,"code":"J02000101","name":"青蔥","unit":"1KG/把","pack":"15把/件","basket":"藍苔","zone":"63-6(L5)","raw":"青蔥","pkg":"OPP透明560/25U/1000M","tie":"透明膠帶","label":"成品套大袋，外袋貼原料日期","std":"1.剃除花苞、黃葉","client":"","cat":"蔬菜/雜糧/截切","gray":false},{"id":36,"code":"L030A0102","name":"日本山藥［4L］","unit":"1支/包","pack":"8包/件","basket":"山藥原箱","zone":"63-6(R4)","raw":"日本山藥［4L］","pkg":"山藥/大蔥袋","tie":"紅色蔬果膠帶","label":"成品貼上每包重量至小數點第2位","std":"","client":"","cat":"蔬菜/雜糧/截切","gray":false},{"id":37,"code":"Q11000101","name":"乾香菇絲","unit":"1KG/包","pack":"5包/件","basket":"藍苔","zone":"63-5低溫倉(右)","raw":"乾香菇絲","pkg":"杏鮑菇袋裝","tie":"","label":"需過金檢機","std":"","client":"","cat":"蔬菜/雜糧/截切","gray":false},{"id":38,"code":"Q11000501","name":"味丹-半成品乾香菇絲","unit":"2KG/包","pack":"6KG/件","basket":"綠苔","zone":"63-5低溫倉(右)","raw":"乾香菇絲","pkg":"苔藍袋裝","tie":"","label":"需過金檢機；味丹乾香菇絲2K","std":"","client":"","cat":"蔬菜/雜糧/截切","gray":false},{"id":39,"code":"Q11000103","name":"味丹-乾香菇絲","unit":"5KG/包","pack":"5KG/件","basket":"物流箱","zone":"63-5低溫倉(右)","raw":"乾香菇絲","pkg":"苔藍袋裝","tie":"","label":"","std":"","client":"","cat":"蔬菜/雜糧/截切","gray":false},{"id":40,"code":"A010C0101","name":"香菇［小］","unit":"150g/盒","pack":"50盒/件","basket":"藍苔","zone":"63-6(L2)","raw":"小菇","pkg":"PET黑盒185x117x30/1000入(香菇150g)T26","tie":"","label":"成品外苔標示:製造日期/品項名稱","std":"","client":"","cat":"香菇類","gray":false},{"id":41,"code":"A020C0101","name":"杏鮑菇C","unit":"200g/盒","pack":"50盒/件","basket":"藍苔","zone":"63-6(L2)","raw":"杏鮑菇C","pkg":"PET黑盒185x117x30/1000入(香菇150g)T26","tie":"","label":"成品外苔標示:製造日期/品項名稱","std":"","client":"","cat":"杏鮑菇類","gray":false},{"id":42,"code":"A03000101","name":"木耳［26托盤］","unit":"200g/盒","pack":"50盒/件","basket":"藍苔","zone":"63-6(L2)","raw":"有機木耳小/有機木耳B","pkg":"PET黑盒185x117x30/1000入(香菇150g)T26","tie":"","label":"成品外苔標示:製造日期/品項名稱","std":"","client":"","cat":"其他菇類/乾香菇","gray":false},{"id":43,"code":"A09000101","name":"秀珍菇［26托盤］","unit":"150g/盒","pack":"50盒/件","basket":"藍苔","zone":"63-6(L2)","raw":"秀珍菇A","pkg":"PET黑盒185x117x30/1000入(香菇150g)T26","tie":"","label":"成品外苔標示:製造日期/品項名稱","std":"","client":"","cat":"其他菇類/乾香菇","gray":false},{"id":44,"code":"G02000201","name":"履歷水果彩椒［26托盤］","unit":"160g/盒","pack":"50盒/件","basket":"雜苔(6格)","zone":"63-6(L2)","raw":"水果彩椒[紅/黃/橘]","pkg":"PET黑盒185x117x30/1000入(香菇150g)T26","tie":"","label":"","std":"","client":"大盤大","cat":"果菜類(番茄/辣椒/彩椒)","gray":false},{"id":45,"code":"A250B0101","name":"乾香菇［大中］","unit":"250g/包","pack":"10包/苔","basket":"藍苔","zone":"63-5低溫倉(右)","raw":"乾香菇［大中］","pkg":"PET23CPP80/250x410x55/600入(乾香菇手提夾鏈立袋300g)","tie":"","label":"","std":"","client":"大買家","cat":"其他菇類/乾香菇","gray":false},{"id":46,"code":"A250C0201","name":"乾香菇［小中］","unit":"300g/包","pack":"10包/苔","basket":"藍苔","zone":"63-5低溫倉(右)","raw":"乾香菇［小中］","pkg":"PET23CPP80/250x410x55/600入(乾香菇手提夾鏈立袋300g)","tie":"","label":"","std":"","client":"","cat":"其他菇類/乾香菇","gray":false},{"id":47,"code":"A250D0101","name":"乾香菇［小鈕］","unit":"80g/包","pack":"40包/苔","basket":"藍苔","zone":"63-5低溫倉(右)","raw":"乾香菇［小鈕］","pkg":"PET23LLDPE80/183x320x50/1000入(乾香菇手提夾鏈立袋100g)","tie":"","label":"","std":"","client":"大買家","cat":"其他菇類/乾香菇","gray":false}];
+
+    function setSopPickWeighCat(cat) {
+      currentSopPickWeighCat = cat || 'ALL';
+      document.querySelectorAll('.sop-pw-cat-btn').forEach(btn => {
+        const isActive = btn.dataset.cat === currentSopPickWeighCat;
+        btn.className = isActive
+          ? 'sop-pw-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-700 text-white shadow-2xs transition'
+          : 'sop-pw-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white hover:bg-sky-50 text-slate-700 border border-slate-200 transition';
+      });
+      renderSopPickWeighTable();
+    }
+
+    function formatPickWeighTieBadge(tie) {
+      if (!tie) return '<span class="text-slate-300">—</span>';
+      const safe = escapeDailyHtml(tie);
+      if (tie.includes('紅')) return `<span class="inline-block px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 font-bold whitespace-nowrap">${safe}</span>`;
+      if (tie.includes('藍')) return `<span class="inline-block px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200 font-bold whitespace-nowrap">${safe}</span>`;
+      if (tie.includes('黃')) return `<span class="inline-block px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-300 font-bold whitespace-nowrap">${safe}</span>`;
+      if (tie.includes('白')) return `<span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-300 font-bold whitespace-nowrap">${safe}</span>`;
+      return `<span class="inline-block px-2 py-0.5 rounded-md bg-slate-50 text-slate-700 border border-slate-200 font-semibold whitespace-nowrap">${safe}</span>`;
+    }
+
+    function formatPickWeighBasketBadge(basket) {
+      if (!basket) return '<span class="text-slate-300">—</span>';
+      const safe = escapeDailyHtml(basket);
+      if (basket.includes('藍苔')) return `<span class="inline-block px-1.5 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 font-bold whitespace-nowrap">${safe}</span>`;
+      if (basket.includes('綠苔')) return `<span class="inline-block px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold whitespace-nowrap">${safe}</span>`;
+      if (basket.includes('橘苔')) return `<span class="inline-block px-1.5 py-0.5 rounded bg-orange-50 text-orange-800 border border-orange-200 font-bold whitespace-nowrap">${safe}</span>`;
+      return `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 font-semibold whitespace-nowrap">${safe}</span>`;
+    }
+
+    function renderSopPickWeighTable() {
+      const tbody = document.getElementById('sop-pickweigh-tbody');
+      const countEl = document.getElementById('sop-pickweigh-count');
+      if (!tbody) return;
+      const kw = (document.getElementById('sop-pickweigh-search')?.value || '').trim().toLowerCase();
+
+      const filtered = PICKWEIGH_ITEMS_DATA.filter(item => {
+        if (currentSopPickWeighCat === 'CLIENT') {
+          if (!item.client) return false;
+        } else if (currentSopPickWeighCat === 'OTHER_MUSHROOM') {
+          if (item.cat !== '其他菇類/乾香菇' && item.cat !== '杏鮑菇類') return false;
+        } else if (currentSopPickWeighCat !== 'ALL') {
+          if (item.cat !== currentSopPickWeighCat) return false;
+        }
+        if (kw) {
+          const hay = [item.code, item.name, item.unit, item.pack, item.basket, item.zone, item.raw, item.pkg, item.tie, item.label, item.std, item.client].join(' ').toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      if (countEl) countEl.innerText = `顯示 ${filtered.length} / ${PICKWEIGH_ITEMS_DATA.length} 項`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="12" class="py-8 text-center text-slate-400">查無符合「${escapeDailyHtml(kw)}」之挑秤品項，請更換關鍵字或分類。</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(it => {
+        const rowBg = it.gray ? 'bg-slate-200/80 text-slate-600' : 'bg-white hover:bg-sky-50/40';
+        const labelHtml = it.label ? escapeDailyHtml(it.label).replace(/\n/g, '<br>') : '<span class="text-slate-300">—</span>';
+        const stdHtml = it.std ? escapeDailyHtml(it.std).replace(/\n/g, '<br>') : '<span class="text-slate-300">—</span>';
+        const clientHtml = it.client ? `<span class="inline-block px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-bold whitespace-nowrap">${escapeDailyHtml(it.client)}</span>` : '<span class="text-slate-300">—</span>';
+        return `
+          <tr class="${rowBg} border-b border-slate-200 transition align-top">
+            <td class="py-2.5 px-2.5 font-mono font-bold text-rose-600 whitespace-nowrap">${escapeDailyHtml(it.code)}</td>
+            <td class="py-2.5 px-2.5 font-extrabold text-slate-900 whitespace-nowrap">${escapeDailyHtml(it.name)}</td>
+            <td class="py-2.5 px-2.5 font-semibold text-slate-700 whitespace-nowrap">${escapeDailyHtml(it.unit || '—')}</td>
+            <td class="py-2.5 px-2.5 text-slate-700 whitespace-nowrap">${escapeDailyHtml(it.pack || '—')}</td>
+            <td class="py-2.5 px-2.5 whitespace-nowrap">${formatPickWeighBasketBadge(it.basket)}</td>
+            <td class="py-2.5 px-2.5 font-semibold text-teal-800 whitespace-nowrap">${escapeDailyHtml(it.zone || '—')}</td>
+            <td class="py-2.5 px-2.5 text-slate-700 whitespace-nowrap">${escapeDailyHtml(it.raw || '—')}</td>
+            <td class="py-2.5 px-2.5 text-slate-600 min-w-[170px] max-w-[240px] leading-snug">${escapeDailyHtml(it.pkg || '—')}</td>
+            <td class="py-2.5 px-2.5 whitespace-nowrap">${formatPickWeighTieBadge(it.tie)}</td>
+            <td class="py-2.5 px-2.5 text-slate-700 min-w-[180px] max-w-[240px] leading-snug">${labelHtml}</td>
+            <td class="py-2.5 px-2.5 text-slate-700 min-w-[170px] max-w-[230px] leading-snug">${stdHtml}</td>
+            <td class="py-2.5 px-2.5 text-center whitespace-nowrap">${clientHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
     function renderSopSection(stageId) {
       const navList = document.getElementById('sop-nav-list');
       const detailPanel = document.getElementById('sop-detail-panel');
@@ -4030,7 +4118,24 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
       `;
       navList.appendChild(galleryBtn);
 
-      // 1-2. 位於「產品圖庫」下方的【作業時間流程】按鈕
+      // 1-1. 位於「產品圖庫」與「作業時間流程」中間的【挑秤品項】按鈕
+      const isPickWeighActive = stageId === 'pickweigh';
+      const pickWeighBtn = document.createElement('button');
+      pickWeighBtn.onclick = () => renderSopSection('pickweigh');
+      pickWeighBtn.className = `w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between transition mb-1.5 ${isPickWeighActive
+        ? 'bg-emerald-800 text-white shadow-sm ring-2 ring-emerald-600/30'
+        : 'bg-sky-50/90 hover:bg-sky-100/80 text-sky-950 border border-sky-300 shadow-2xs'
+        }`;
+      pickWeighBtn.innerHTML = `
+        <span class="flex items-center gap-2">
+          <i class="fa-solid fa-scale-unbalanced ${isPickWeighActive ? 'text-emerald-200' : 'text-sky-600'}"></i>
+          挑秤品項 (規格/包材/挑選標準)
+        </span>
+        <i class="fa-solid fa-angle-right text-[10px] opacity-60"></i>
+      `;
+      navList.appendChild(pickWeighBtn);
+
+      // 1-2. 位於「挑秤品項」下方的【作業時間流程】按鈕
       const isScheduleActive = stageId === 'schedule';
       const scheduleBtn = document.createElement('button');
       scheduleBtn.onclick = () => renderSopSection('schedule');
@@ -4047,7 +4152,7 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
       `;
       navList.appendChild(scheduleBtn);
 
-      // 分隔線（將產品圖庫、作業時間流程與下方六大階段區隔開）
+      // 分隔線（將產品圖庫、挑秤品項、作業時間流程與下方六大階段區隔開）
       const divider = document.createElement('div');
       divider.className = "border-t border-slate-200/80 my-2";
       navList.appendChild(divider);
@@ -4082,6 +4187,74 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
 
       if (galleryPanel) galleryPanel.classList.add('hidden');
       detailPanel.classList.remove('hidden');
+
+      if (isPickWeighActive) {
+        currentSopPickWeighCat = 'ALL';
+        detailPanel.innerHTML = `
+          <div class="space-y-4">
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-scale-unbalanced text-sky-600"></i> 挑秤品項作業標準表
+                  </h3>
+                  <p class="text-xs text-slate-500 mt-0.5">
+                    完整收錄 47 項挑秤品項之代號、單位、件入數、苔籃、成品放置區、製作原料、包材、束繩／膠帶、外苔標示、挑選標準與指定客戶（同步自 Google 試算表「挑秤品項」）。
+                  </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="sop-pickweigh-count" class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200 text-xs font-bold">顯示 47 / 47 項</span>
+                  <a href="https://docs.google.com/spreadsheets/d/1zPzSupQwYtyTjhIq8wfGImUZBjyOPC-hEa6NHyMnjJo/edit?gid=0#gid=0" target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold transition shadow-2xs">
+                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> 開啟 Google 試算表原檔
+                  </a>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" onclick="setSopPickWeighCat('ALL')" data-cat="ALL" class="sop-pw-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-700 text-white shadow-2xs transition">全部品項 (47)</button>
+                  <button type="button" onclick="setSopPickWeighCat('香菇類')" data-cat="香菇類" class="sop-pw-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white hover:bg-sky-50 text-slate-700 border border-slate-200 transition">香菇類 (18)</button>
+                  <button type="button" onclick="setSopPickWeighCat('OTHER_MUSHROOM')" data-cat="OTHER_MUSHROOM" class="sop-pw-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white hover:bg-sky-50 text-slate-700 border border-slate-200 transition">其他菇類/乾香菇 (11)</button>
+                  <button type="button" onclick="setSopPickWeighCat('果菜類(番茄/辣椒/彩椒)')" data-cat="果菜類(番茄/辣椒/彩椒)" class="sop-pw-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white hover:bg-sky-50 text-slate-700 border border-slate-200 transition">番茄/辣椒/彩椒 (8)</button>
+                  <button type="button" onclick="setSopPickWeighCat('蔬菜/雜糧/截切')" data-cat="蔬菜/雜糧/截切" class="sop-pw-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white hover:bg-sky-50 text-slate-700 border border-slate-200 transition">蔬菜/雜糧/截切 (10)</button>
+                  <button type="button" onclick="setSopPickWeighCat('CLIENT')" data-cat="CLIENT" class="sop-pw-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white hover:bg-amber-50 text-amber-800 border border-amber-300 transition">⭐ 指定客戶 (6)</button>
+                </div>
+                <div class="relative min-w-[220px] flex-1 sm:flex-initial">
+                  <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                  <input id="sop-pickweigh-search" type="text" oninput="renderSopPickWeighTable()"
+                    placeholder="搜尋代號、品名、放置區、苔籃、包材或客戶..."
+                    class="w-full pl-8 pr-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-600" />
+                </div>
+              </div>
+
+              <div class="overflow-x-auto max-h-[620px] overflow-y-auto rounded-xl border border-slate-300 bg-white shadow-inner custom-scroll">
+                <table class="w-full text-left text-xs border-collapse min-w-[1380px]">
+                  <thead class="sticky top-0 z-10 bg-sky-100/95 text-slate-800 font-bold border-b border-slate-300 whitespace-nowrap">
+                    <tr>
+                      <th class="py-2.5 px-2.5 whitespace-nowrap">品項代號</th>
+                      <th class="py-2.5 px-2.5 whitespace-nowrap">品項名稱</th>
+                      <th class="py-2.5 px-2.5 whitespace-nowrap">單位</th>
+                      <th class="py-2.5 px-2.5 whitespace-nowrap">件入數</th>
+                      <th class="py-2.5 px-2.5 whitespace-nowrap">苔籃</th>
+                      <th class="py-2.5 px-2.5 whitespace-nowrap">成品放置區</th>
+                      <th class="py-2.5 px-2.5 whitespace-nowrap">製作原料</th>
+                      <th class="py-2.5 px-2.5 whitespace-nowrap">包材</th>
+                      <th class="py-2.5 px-2.5 whitespace-nowrap">束繩/膠帶</th>
+                      <th class="py-2.5 px-2.5 whitespace-nowrap">外苔標示</th>
+                      <th class="py-2.5 px-2.5 whitespace-nowrap">挑選標準</th>
+                      <th class="py-2.5 px-2.5 text-center whitespace-nowrap">客戶</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sop-pickweigh-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+        renderSopPickWeighTable();
+        return;
+      }
 
       if (isScheduleActive) {
         detailPanel.innerHTML = `
