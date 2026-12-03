@@ -3,7 +3,10 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#13522f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>理貨部教育訓練與學習歷程追蹤系統</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -43,6 +46,12 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&display=swap');
 
+    html,
+    body {
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
       font-family: 'Noto Sans TC', sans-serif;
       background-color: #f1f5f3;
@@ -58,60 +67,92 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
       border-radius: 4px;
     }
 
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .overflow-x-auto {
+      -webkit-overflow-scrolling: touch;
+    }
+
     .forest-hero {
       background: linear-gradient(135deg, #13522f 0%, #0d3820 100%);
+    }
+
+    .mobile-bottom-nav {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    @media (max-width: 767px) {
+      body {
+        padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+      }
+
+      /* 避免 iPhone / iOS Safari 點擊輸入框與選單時畫面強制自動放大 */
+      input[type="text"],
+      input[type="date"],
+      input[type="number"],
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
     }
   </style>
 </head>
 
-<body class="text-slate-800 min-h-screen pb-16">
+<body class="text-slate-800 min-h-screen pb-24 md:pb-16">
 
   <!-- 頂部主要容器 -->
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-6">
 
-    <!-- 綠色 Banner (還原圖片風格) -->
-    <header class="forest-hero rounded-3xl p-6 md:p-8 text-white shadow-xl relative overflow-hidden mb-6">
+    <!-- 綠色 Banner (還原圖片風格，手機/桌機雙響應式) -->
+    <header class="forest-hero rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 text-white shadow-xl relative overflow-hidden mb-4 sm:mb-6">
       <div class="relative z-10">
         <!-- Logo 與標題 -->
-        <div class="flex items-center gap-4 mb-6">
+        <div class="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
           <div
-            class="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center text-emerald-300 text-3xl shadow-inner">
+            class="w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center text-emerald-300 text-2xl sm:text-3xl shadow-inner shrink-0">
             <i class="fa-solid fa-seedling"></i>
           </div>
-          <div>
+          <div class="min-w-0">
             <div
-              class="inline-block px-3 py-0.5 rounded-full bg-white/20 text-emerald-100 text-xs font-semibold tracking-wider mb-1">
+              class="inline-block px-2.5 sm:px-3 py-0.5 rounded-full bg-white/20 text-emerald-100 text-[10px] sm:text-xs font-semibold tracking-wider mb-1">
               PRODUCTION & PACKAGING
             </div>
-            <h1 class="text-2xl md:text-3xl font-bold tracking-tight">綠園生活有限公司</h1>
-            <p class="text-emerald-100/90 text-sm mt-0.5 font-medium">理貨部教育訓練與學習歷程追蹤系統</p>
+            <h1 class="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight truncate">綠園生活有限公司</h1>
+            <p class="text-emerald-100/90 text-xs sm:text-sm mt-0.5 font-medium">理貨部教育訓練與學習歷程追蹤系統</p>
           </div>
         </div>
 
-        <!-- 功能分頁導覽列 -->
-        <div class="flex flex-wrap items-center gap-2.5 pt-2">
+        <!-- 功能分頁導覽列 (桌機換行排列，手機單列滑動 + 底部專屬導覽列) -->
+        <div class="flex overflow-x-auto no-scrollbar md:flex-wrap items-center gap-2 sm:gap-2.5 pt-1 sm:pt-2 -mx-1 px-1">
           <button onclick="switchView('dashboard')" id="nav-dashboard"
-            class="tab-btn px-5 py-2 rounded-2xl font-bold text-xs md:text-sm bg-white text-slate-800 shadow-sm transition hover:scale-105 active:scale-95">
+            class="tab-btn whitespace-nowrap shrink-0 px-4 sm:px-5 py-2 rounded-2xl font-bold text-xs md:text-sm bg-white text-slate-800 shadow-sm transition hover:scale-105 active:scale-95 flex items-center gap-2">
             首頁
           </button>
           <button onclick="switchView('sop')" id="nav-sop"
-            class="tab-btn px-4 py-2 rounded-2xl font-medium text-xs md:text-sm bg-white/15 hover:bg-white/25 text-white border border-white/10 transition hover:scale-105 flex items-center gap-2">
+            class="tab-btn whitespace-nowrap shrink-0 px-3.5 sm:px-4 py-2 rounded-2xl font-medium text-xs md:text-sm bg-white/15 hover:bg-white/25 text-white border border-white/10 transition hover:scale-105 flex items-center gap-2">
             <i class="fa-solid fa-book-open"></i> 教育訓練手冊 (SOP)
           </button>
           <button onclick="switchView('exam')" id="nav-exam"
-            class="tab-btn px-4 py-2 rounded-2xl font-medium text-xs md:text-sm bg-white/15 hover:bg-white/25 text-white border border-white/10 transition hover:scale-105 flex items-center gap-2">
+            class="tab-btn whitespace-nowrap shrink-0 px-3.5 sm:px-4 py-2 rounded-2xl font-medium text-xs md:text-sm bg-white/15 hover:bg-white/25 text-white border border-white/10 transition hover:scale-105 flex items-center gap-2">
             <i class="fa-solid fa-clipboard-check text-emerald-300"></i> 牛刀小試
           </button>
           <button onclick="switchView('assessment')" id="nav-assessment"
-            class="tab-btn px-4 py-2 rounded-2xl font-medium text-xs md:text-sm bg-white/15 hover:bg-white/25 text-white border border-white/10 transition hover:scale-105 flex items-center gap-2">
+            class="tab-btn whitespace-nowrap shrink-0 px-3.5 sm:px-4 py-2 rounded-2xl font-medium text-xs md:text-sm bg-white/15 hover:bg-white/25 text-white border border-white/10 transition hover:scale-105 flex items-center gap-2">
             <i class="fa-solid fa-medal text-amber-300"></i> 升階考核專區
           </button>
           <button onclick="switchView('benchmark')" id="nav-benchmark"
-            class="tab-btn px-4 py-2 rounded-2xl font-medium text-xs md:text-sm bg-white/15 hover:bg-white/25 text-white border border-white/10 transition hover:scale-105 flex items-center gap-2">
+            class="tab-btn whitespace-nowrap shrink-0 px-3.5 sm:px-4 py-2 rounded-2xl font-medium text-xs md:text-sm bg-white/15 hover:bg-white/25 text-white border border-white/10 transition hover:scale-105 flex items-center gap-2">
             <i class="fa-solid fa-chart-line text-emerald-300"></i> 進度基準值與曲線分析
           </button>
           <button onclick="switchView('dailylog')" id="nav-dailylog"
-            class="tab-btn px-4 py-2 rounded-2xl font-medium text-xs md:text-sm bg-white/15 hover:bg-white/25 text-white border border-white/10 transition hover:scale-105 flex items-center gap-2">
+            class="tab-btn whitespace-nowrap shrink-0 px-3.5 sm:px-4 py-2 rounded-2xl font-medium text-xs md:text-sm bg-white/15 hover:bg-white/25 text-white border border-white/10 transition hover:scale-105 flex items-center gap-2">
             <i class="fa-solid fa-calendar-check text-amber-300"></i> 每日學習紀錄
             <span id="nav-dailylog-count"
               class="px-1.5 py-0.2 rounded-full bg-white/20 text-[10px] font-bold">0</span>
@@ -125,11 +166,11 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
     <!-- 視圖1：主儀表板 (學員列表與進度管理 - 僅點選「首頁」時呈現) -->
     <div id="view-dashboard" class="space-y-6">
 
-      <!-- 階段快速過濾列與搜尋列 (僅於首頁呈現) -->
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
+      <!-- 階段快速過濾列與搜尋列 (僅於首頁呈現；手機單列橫滑) -->
+      <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 sm:gap-3">
+        <div class="flex overflow-x-auto no-scrollbar sm:flex-wrap items-center gap-2 pb-1 sm:pb-0 -mx-1 px-1">
           <button onclick="setFilter('all')" id="pill-all"
-            class="stage-pill px-4 py-2 rounded-full bg-emerald-800 text-white font-bold text-xs md:text-sm flex items-center gap-2 shadow-sm transition hover:scale-105 active:scale-95">
+            class="stage-pill whitespace-nowrap shrink-0 px-3.5 sm:px-4 py-2 rounded-full bg-emerald-800 text-white font-bold text-xs md:text-sm flex items-center gap-2 shadow-sm transition hover:scale-105 active:scale-95">
             <i class="fa-solid fa-users text-emerald-200"></i>
             <span>員工名單</span>
             <span id="trainee-badge-count"
@@ -138,7 +179,7 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
 
           <!-- 新進人員 (入職3個月以內) 篩選標籤 -->
           <button onclick="setFilter('newbie')" id="pill-newbie"
-            class="stage-pill px-4 py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-semibold flex items-center gap-1.5 border border-emerald-300 shadow-sm transition hover:scale-105">
+            class="stage-pill whitespace-nowrap shrink-0 px-3.5 sm:px-4 py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-semibold flex items-center gap-1.5 border border-emerald-300 shadow-sm transition hover:scale-105">
             <i class="fa-solid fa-seedling text-emerald-600"></i>
             <span>新進人員 <span class="text-[11px] font-normal text-slate-500">(入職3個月內)</span></span>
             <span id="newbie-badge-count"
@@ -146,7 +187,7 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
           </button>
 
           <button onclick="setFilter('stage1')" id="pill-stage1"
-            class="stage-pill px-4 py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-medium flex items-center gap-1.5 border border-slate-200 shadow-sm transition hover:scale-105">
+            class="stage-pill whitespace-nowrap shrink-0 px-3.5 sm:px-4 py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-medium flex items-center gap-1.5 border border-slate-200 shadow-sm transition hover:scale-105">
             <i class="fa-solid fa-scale-balanced text-rose-500"></i>
             <span>第一階段: 分秤</span>
             <span id="stage1-badge-count"
@@ -154,7 +195,7 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
           </button>
 
           <button onclick="setFilter('stage2')" id="pill-stage2"
-            class="stage-pill px-4 py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-medium flex items-center gap-1.5 border border-slate-200 shadow-sm transition hover:scale-105">
+            class="stage-pill whitespace-nowrap shrink-0 px-3.5 sm:px-4 py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-medium flex items-center gap-1.5 border border-slate-200 shadow-sm transition hover:scale-105">
             <i class="fa-solid fa-dolly text-amber-500"></i>
             <span>第二階段: 拉料</span>
             <span id="stage2-badge-count"
@@ -162,7 +203,7 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
           </button>
 
           <button onclick="setFilter('stage3')" id="pill-stage3"
-            class="stage-pill px-4 py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-medium flex items-center gap-1.5 border border-slate-200 shadow-sm transition hover:scale-105">
+            class="stage-pill whitespace-nowrap shrink-0 px-3.5 sm:px-4 py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-medium flex items-center gap-1.5 border border-slate-200 shadow-sm transition hover:scale-105">
             <i class="fa-solid fa-boxes-packing text-purple-500"></i>
             <span>第三階段: 組合</span>
             <span id="stage3-badge-count"
@@ -170,7 +211,7 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
           </button>
 
           <button onclick="setFilter('stage4')" id="pill-stage4"
-            class="stage-pill px-4 py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-medium flex items-center gap-1.5 border border-slate-200 shadow-sm transition hover:scale-105">
+            class="stage-pill whitespace-nowrap shrink-0 px-3.5 sm:px-4 py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-medium flex items-center gap-1.5 border border-slate-200 shadow-sm transition hover:scale-105">
             <i class="fa-solid fa-truck-ramp-box text-sky-500"></i>
             <span>第四階段: 特殊備貨</span>
             <span id="stage4-badge-count"
@@ -178,7 +219,7 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
           </button>
 
           <button onclick="setFilter('stage5')" id="pill-stage5"
-            class="stage-pill px-4 py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-medium flex items-center gap-1.5 border border-slate-200 shadow-sm transition hover:scale-105">
+            class="stage-pill whitespace-nowrap shrink-0 px-3.5 sm:px-4 py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-medium flex items-center gap-1.5 border border-slate-200 shadow-sm transition hover:scale-105">
             <i class="fa-solid fa-receipt text-teal-500"></i>
             <span>第五階段: 打單</span>
             <span id="stage5-badge-count"
@@ -186,7 +227,7 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
           </button>
 
           <button onclick="setFilter('stage6')" id="pill-stage6"
-            class="stage-pill px-4 py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-medium flex items-center gap-1.5 border border-slate-200 shadow-sm transition hover:scale-105">
+            class="stage-pill whitespace-nowrap shrink-0 px-3.5 sm:px-4 py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-medium flex items-center gap-1.5 border border-slate-200 shadow-sm transition hover:scale-105">
             <i class="fa-solid fa-headset text-green-600"></i>
             <span>第六階段: 客服</span>
             <span id="stage6-badge-count"
@@ -196,14 +237,14 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
 
         <!-- 搜尋列 -->
         <div class="relative w-full sm:w-64">
-          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
           <input type="text" id="searchInput" oninput="renderTraineeTable()" placeholder="搜尋姓名、工號、帶訓員..."
-            class="w-full pl-9 pr-4 py-1.5 text-xs rounded-full border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-transparent bg-white shadow-sm">
+            class="w-full pl-9 pr-4 py-2 sm:py-1.5 text-xs rounded-full border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-transparent bg-white shadow-sm">
         </div>
       </div>
 
       <!-- 統計資訊小卡片 -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
           <div>
             <p class="text-xs text-slate-500 font-medium">在訓總人數</p>
@@ -246,38 +287,44 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
       </div>
 
       <!-- 訓練人員一覽主卡片 -->
-      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
 
         <!-- 表格頂部工具列 -->
-        <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-4">
-          <div class="flex items-center gap-3 flex-wrap">
+        <div class="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+          <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
             <div class="w-1.5 h-6 bg-emerald-800 rounded-full"></div>
-            <h2 class="text-lg font-bold text-slate-800">訓練人員一覽</h2>
+            <h2 class="text-base sm:text-lg font-bold text-slate-800">訓練人員一覽</h2>
             <span
               class="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full font-semibold">
               已載入：人員名單.xlsx (共14員)
             </span>
-            <span class="text-xs text-slate-400 bg-slate-100 px-2.5 py-1 rounded-full font-normal">
+            <span class="text-[11px] sm:text-xs text-slate-400 bg-slate-100 px-2.5 py-1 rounded-full font-normal">
               點擊人員姓名可展開詳細歷程表與回饋
             </span>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <input type="file" id="staffExcelInput" accept=".xlsx,.xls" class="hidden"
               onchange="handleStaffExcelImport(event)" />
             <button onclick="document.getElementById('staffExcelInput').click()"
-              class="px-3.5 py-2 rounded-xl text-xs font-bold text-emerald-800 hover:text-emerald-950 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition flex items-center gap-1.5">
-              <i class="fa-solid fa-file-excel text-emerald-700"></i> 匯入人員名單.xlsx
+              class="flex-1 sm:flex-initial justify-center px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold text-emerald-800 hover:text-emerald-950 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-file-excel text-emerald-700"></i> 匯入名單
             </button>
             <button onclick="exportSelectedReport()"
-              class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-emerald-800 bg-slate-100 hover:bg-slate-200 transition flex items-center gap-1.5">
-              <i class="fa-regular fa-file-lines"></i> 匯出選取成績單
+              class="flex-1 sm:flex-initial justify-center px-3 sm:px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-emerald-800 bg-slate-100 hover:bg-slate-200 transition flex items-center gap-1.5">
+              <i class="fa-regular fa-file-lines"></i> 匯出成績單
             </button>
             <button onclick="openAddTraineeModal()"
-              class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-800 hover:bg-emerald-900 transition flex items-center gap-1.5 shadow-sm active:scale-95">
+              class="w-full sm:w-auto justify-center px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-800 hover:bg-emerald-900 transition flex items-center gap-1.5 shadow-sm active:scale-95">
               <i class="fa-solid fa-plus"></i> 新增新進員工
             </button>
           </div>
+        </div>
+
+        <!-- 手機橫滑提示 -->
+        <div class="md:hidden px-4 py-1.5 bg-slate-50/90 border-b border-slate-100 text-[11px] text-slate-400 flex items-center justify-between">
+          <span><i class="fa-solid fa-arrows-left-right mr-1 text-emerald-600"></i>左右滑動可查看完整欄位</span>
+          <span>點姓名看歷程</span>
         </div>
 
         <!-- 數據表格 -->
@@ -320,10 +367,10 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
 
     <!-- 視圖2：教育訓練手冊 (SOP專區) -->
     <div id="view-sop" class="hidden space-y-6">
-      <div class="bg-white rounded-3xl p-6 md:p-8 border border-slate-200 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between border-b border-slate-100 pb-4 mb-6 gap-3">
+      <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between border-b border-slate-100 pb-4 mb-4 sm:mb-6 gap-3">
           <div>
-            <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
               <i class="fa-solid fa-book-bookmark text-emerald-700"></i> 理貨部標準作業程序 (SOP) 手冊
             </h2>
             <p class="text-xs text-slate-500 mt-1">新進同仁需熟讀所屬階段手冊與商品圖庫，並由帶訓同仁落實驗證。</p>
@@ -332,20 +379,20 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
             2026.Q4-REV3</span>
         </div>
 
-        <!-- SOP 切換標籤與內容 -->
-        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          <div class="space-y-1.5" id="sop-nav-list">
+        <!-- SOP 切換標籤與內容 (手機橫向滑動列，桌機左側垂直選單) -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div class="flex flex-row overflow-x-auto no-scrollbar gap-2 pb-1.5 lg:flex-col lg:overflow-visible lg:space-y-1.5 lg:gap-0 lg:pb-0 -mx-1 px-1 lg:mx-0 lg:px-0" id="sop-nav-list">
             <!-- 商品圖庫獨立入口 + 六大階段按鈕清單 (由 JS 產生) -->
           </div>
-          <div class="lg:col-span-3">
+          <div class="lg:col-span-3 min-w-0">
             <!-- 各階段 SOP 詳細內容 -->
-            <div class="bg-slate-50/70 p-6 rounded-2xl border border-slate-200/70" id="sop-detail-panel">
+            <div class="bg-slate-50/70 p-4 sm:p-6 rounded-2xl border border-slate-200/70" id="sop-detail-panel">
               <!-- SOP 詳細內容由 JS 產生 -->
             </div>
 
             <!-- 商品圖庫 / 產品圖庫獨立面板 (點選左側「商品圖庫」時顯示) -->
             <div id="sop-product-gallery-section"
-              class="hidden bg-slate-50/70 p-5 md:p-6 rounded-2xl border border-slate-200/70">
+              class="hidden bg-slate-50/70 p-4 sm:p-5 md:p-6 rounded-2xl border border-slate-200/70">
               <div class="flex flex-wrap items-center justify-between border-b border-slate-200/80 pb-4 mb-5 gap-4">
                 <div>
                   <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
@@ -414,9 +461,9 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
 
                 <!-- 第一層：大分類索引列 -->
                 <div class="bg-white p-3 rounded-2xl border border-slate-200/90 space-y-2.5">
-                  <div class="flex items-center gap-2">
+                  <div class="flex flex-col sm:flex-row sm:items-center gap-2">
                     <span
-                      class="text-[11px] font-extrabold text-emerald-900 bg-emerald-100 px-2.5 py-0.5 rounded-lg shrink-0">
+                      class="text-[11px] font-extrabold text-emerald-900 bg-emerald-100 px-2.5 py-0.5 rounded-lg shrink-0 self-start sm:self-auto">
                       <i class="fa-solid fa-layer-group mr-1"></i>大分類索引
                     </span>
                     <div id="gallery-major-category-tabs" class="flex flex-wrap items-center gap-1.5">
@@ -425,9 +472,9 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
                   </div>
 
                   <!-- 第二層：全部品類細項索引列 -->
-                  <div class="flex items-start gap-2 pt-2 border-t border-slate-100">
+                  <div class="flex flex-col sm:flex-row sm:items-start gap-2 pt-2 border-t border-slate-100">
                     <span
-                      class="text-[11px] font-extrabold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-lg shrink-0 mt-0.5">
+                      class="text-[11px] font-extrabold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-lg shrink-0 self-start sm:mt-0.5">
                       <i class="fa-solid fa-tags mr-1"></i>品類細項索引
                     </span>
                     <div id="gallery-category-pills" class="flex flex-wrap items-center gap-1.5">
@@ -437,8 +484,8 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
                 </div>
               </div>
 
-              <!-- 產品卡片網格 (圖片 + 商品名稱 + 規格單位) -->
-              <div id="product-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              <!-- 產品卡片網格 (手機雙欄、桌機三欄，瀏覽商品更直覺) -->
+              <div id="product-gallery-grid" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-4">
                 <!-- 由 JS 動態渲染圖片 + 商品名稱 + 規格單位卡片 -->
               </div>
 
@@ -459,7 +506,7 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
 
     <!-- 視圖3：牛刀小試 (Quiz) -->
     <div id="view-exam" class="hidden space-y-6">
-      <div class="bg-white rounded-3xl p-6 md:p-8 border border-slate-200 shadow-sm max-w-3xl mx-auto">
+      <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 border border-slate-200 shadow-sm max-w-3xl mx-auto">
         <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
           <div>
             <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
@@ -545,7 +592,7 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
       </div>
 
       <!-- 單位換算專項填空測試卡片 (來源：單位換算.xlsx) -->
-      <div class="bg-white rounded-3xl p-6 md:p-8 border border-slate-200 shadow-sm max-w-3xl mx-auto">
+      <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 border border-slate-200 shadow-sm max-w-3xl mx-auto">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
           <div>
             <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
@@ -597,7 +644,7 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
       </div>
 
       <!-- 商品認識實戰測試卡片 (來源：產品圖庫 + 商品名稱及規格單位.xlsx) -->
-      <div class="bg-white rounded-3xl p-6 md:p-8 border border-slate-200 shadow-sm max-w-3xl mx-auto">
+      <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 border border-slate-200 shadow-sm max-w-3xl mx-auto">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-4">
           <div>
             <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
@@ -730,7 +777,7 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
 
       <!-- 打單人員 ERP 品號實戰訓練卡片 (來源：ERP代號.xlsx) -->
       <div id="erp-code-quiz-card"
-        class="bg-white rounded-3xl p-6 md:p-8 border border-slate-200 shadow-sm max-w-3xl mx-auto">
+        class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 border border-slate-200 shadow-sm max-w-3xl mx-auto">
         <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4 mb-4">
           <div>
             <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
@@ -886,7 +933,7 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
     <!-- 視圖4：升階考核專區 -->
     <div id="view-assessment" class="hidden space-y-6">
       <!-- 三大階段 Google 表單考核內容與連線專區 -->
-      <div class="bg-white rounded-3xl p-6 md:p-8 border border-slate-200 shadow-sm space-y-6">
+      <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 border border-slate-200 shadow-sm space-y-6">
         <div class="flex flex-wrap items-center justify-between border-b border-slate-100 pb-4 gap-3">
           <div>
             <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
@@ -975,7 +1022,7 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
               </span>
             </div>
             <div class="w-full bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-inner">
-              <iframe id="assessment-google-form-iframe" src="about:blank" class="w-full h-[760px] border-0"
+              <iframe id="assessment-google-form-iframe" src="about:blank" class="w-full h-[540px] sm:h-[760px] border-0"
                 loading="lazy">載入中…</iframe>
             </div>
           </div>
@@ -983,16 +1030,19 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
       </div>
 
       <!-- 新進人員升階檢定與晉升簽核紀錄 -->
-      <div class="bg-white rounded-3xl p-6 md:p-8 border border-slate-200 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between border-b border-slate-100 pb-4 mb-6 gap-3">
+      <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between border-b border-slate-100 pb-4 mb-4 sm:mb-6 gap-3">
           <div>
-            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+            <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
               <i class="fa-solid fa-award text-amber-500"></i> 新進人員升階檢定與晉升簽核紀錄
             </h2>
             <p class="text-xs text-slate-500 mt-1">階段學習區間完成且考核表單通過者，由帶訓導師或主管進行實作簽核晉升。</p>
           </div>
         </div>
 
+        <div class="md:hidden text-[11px] text-slate-400 mb-2 flex items-center gap-1">
+          <i class="fa-solid fa-arrows-left-right text-emerald-600"></i> 左右滑動查看完整考核紀錄
+        </div>
         <!-- 升階歷史紀錄 -->
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
@@ -1017,12 +1067,12 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
 
     <!-- 視圖5：進度基準值設定與個人學習曲線對比專區 -->
     <div id="view-benchmark" class="hidden space-y-6">
-      <div class="bg-white rounded-3xl p-6 md:p-8 border border-slate-200 shadow-sm">
+      <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 border border-slate-200 shadow-sm">
 
         <!-- 頂部標題與控制列 -->
-        <div class="flex flex-wrap items-center justify-between border-b border-slate-100 pb-4 mb-6 gap-4">
+        <div class="flex flex-wrap items-center justify-between border-b border-slate-100 pb-4 mb-5 sm:mb-6 gap-3 sm:gap-4">
           <div>
-            <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
               <i class="fa-solid fa-chart-line text-emerald-700"></i> 理貨部學習進度基準曲線與個人現況對比
             </h2>
             <p class="text-xs text-slate-500 mt-1">
@@ -1031,24 +1081,24 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
           </div>
 
           <!-- 學員切換選擇器與 Excel 匯入控制區 -->
-          <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" class="hidden"
               onchange="handleExcelImport(event)">
             <button onclick="triggerExcelUpload()"
-              class="px-3.5 py-2 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 transition flex items-center gap-1.5 shadow-2xs">
+              class="flex-1 sm:flex-initial justify-center px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 transition flex items-center gap-1.5 shadow-2xs">
               <i class="fa-solid fa-file-excel text-emerald-600 text-sm"></i> 匯入 Excel 基準值
             </button>
             <button onclick="downloadExcelTemplate()"
-              class="px-3 py-2 rounded-xl text-xs font-medium text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 transition flex items-center gap-1">
-              <i class="fa-solid fa-download text-slate-400"></i> 下載 Excel 範本
+              class="flex-1 sm:flex-initial justify-center px-3 py-2 rounded-xl text-xs font-medium text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 transition flex items-center gap-1">
+              <i class="fa-solid fa-download text-slate-400"></i> 下載範本
             </button>
 
-            <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl ml-1">
-              <span class="text-xs font-bold text-slate-700 flex items-center gap-1">
+            <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl w-full sm:w-auto sm:ml-1">
+              <span class="text-xs font-bold text-slate-700 flex items-center gap-1 whitespace-nowrap shrink-0">
                 <i class="fa-solid fa-user-check text-emerald-700"></i> 比對學員：
               </span>
               <select id="benchmark-trainee-selector" onchange="updateBenchmarkChart()"
-                class="text-xs font-semibold text-emerald-900 bg-white border border-slate-300 rounded-lg px-2.5 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-700">
+                class="flex-1 sm:flex-initial min-w-0 text-xs font-semibold text-emerald-900 bg-white border border-slate-300 rounded-lg px-2.5 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-700">
                 <!-- 動態載同學員名單 -->
               </select>
             </div>
@@ -1056,13 +1106,13 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
         </div>
 
         <!-- 核心佈局：左邊圖表，右邊微調參數控制台 -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
 
           <!-- 左側：折線/面積對比圖表 -->
           <div
-            class="lg:col-span-7 bg-slate-50/70 p-5 rounded-2xl border border-slate-200/80 flex flex-col justify-between">
-            <div class="flex items-center justify-between mb-4">
-              <div class="flex items-center gap-3">
+            class="lg:col-span-7 bg-slate-50/70 p-4 sm:p-5 rounded-2xl border border-slate-200/80 flex flex-col justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div class="flex flex-wrap items-center gap-2">
                 <span
                   class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-emerald-100/70 px-2.5 py-1 rounded-lg">
                   <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span> 公司標準基準線 (SLA)
@@ -1079,12 +1129,12 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
             </div>
 
             <!-- Chart.js 畫布容器 -->
-            <div class="relative w-full h-72 sm:h-80">
+            <div class="relative w-full h-64 sm:h-80">
               <canvas id="progressComparisonChart"></canvas>
             </div>
 
             <!-- 圖表下方診斷指標卡 -->
-            <div class="grid grid-cols-3 gap-3 pt-4 border-t border-slate-200 mt-4 text-center">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 pt-4 border-t border-slate-200 mt-4 text-center">
               <div class="bg-white p-2.5 rounded-xl border border-slate-200">
                 <p class="text-[11px] text-slate-400 font-medium">標準預計總天數</p>
                 <p id="metric-expected-days" class="text-base font-extrabold text-slate-800 mt-0.5">238 天</p>
@@ -1184,7 +1234,7 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
       </div>
 
       <!-- 填寫今日學習狀況與進度表單 -->
-      <div class="bg-white rounded-3xl p-6 md:p-8 border border-slate-200 shadow-sm">
+      <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 border border-slate-200 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
           <div>
             <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
@@ -1357,13 +1407,13 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
           </div>
 
           <!-- 送出與重置按鈕 -->
-          <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+          <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-2 border-t border-slate-100">
             <button type="button" onclick="resetDailyLogForm()"
-              class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition flex items-center gap-1.5">
+              class="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition flex items-center gap-1.5">
               <i class="fa-solid fa-rotate-left"></i> 清空重填
             </button>
             <button type="submit" id="dailylog-submit-btn"
-              class="px-6 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs transition shadow-sm flex items-center gap-1.5">
+              class="w-full sm:w-auto justify-center px-6 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs transition shadow-sm flex items-center gap-1.5">
               <i class="fa-solid fa-floppy-disk"></i> 儲存今日學習紀錄
             </button>
           </div>
@@ -1371,7 +1421,7 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
       </div>
 
       <!-- 每日學習紀錄查詢與總表 -->
-      <div class="bg-white rounded-3xl p-6 md:p-8 border border-slate-200 shadow-sm space-y-4">
+      <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 border border-slate-200 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
             <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
@@ -1417,6 +1467,9 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
           </div>
         </div>
 
+        <div class="md:hidden text-[11px] text-slate-400 flex items-center gap-1">
+          <i class="fa-solid fa-arrows-left-right text-emerald-600"></i> 左右滑動查看完整每日紀錄欄位
+        </div>
         <!-- 歷史紀錄表格 -->
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs border-collapse">
@@ -1746,11 +1799,50 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
     </div>
   </div>
 
-  <!-- 客製化彈窗訊息 MessageBox -->
+  <!-- 手機版底部固定導覽列 (桌機 md 以上自動隱藏) -->
+  <nav id="mobile-bottom-nav"
+    class="mobile-bottom-nav md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+    <div class="grid grid-cols-6 max-w-lg mx-auto px-1 pt-1.5 pb-1.5">
+      <button type="button" onclick="switchView('dashboard')" id="mnav-dashboard"
+        class="flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-emerald-800 font-bold transition">
+        <i class="fa-solid fa-house text-base"></i>
+        <span class="text-[10px] leading-tight">首頁</span>
+      </button>
+      <button type="button" onclick="switchView('sop')" id="mnav-sop"
+        class="flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-slate-500 font-medium transition">
+        <i class="fa-solid fa-book-open text-base"></i>
+        <span class="text-[10px] leading-tight">手冊</span>
+      </button>
+      <button type="button" onclick="switchView('exam')" id="mnav-exam"
+        class="flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-slate-500 font-medium transition">
+        <i class="fa-solid fa-clipboard-check text-base"></i>
+        <span class="text-[10px] leading-tight">小試</span>
+      </button>
+      <button type="button" onclick="switchView('assessment')" id="mnav-assessment"
+        class="flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-slate-500 font-medium transition">
+        <i class="fa-solid fa-medal text-base"></i>
+        <span class="text-[10px] leading-tight">考核</span>
+      </button>
+      <button type="button" onclick="switchView('benchmark')" id="mnav-benchmark"
+        class="flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-slate-500 font-medium transition">
+        <i class="fa-solid fa-chart-line text-base"></i>
+        <span class="text-[10px] leading-tight">曲線</span>
+      </button>
+      <button type="button" onclick="switchView('dailylog')" id="mnav-dailylog"
+        class="relative flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-slate-500 font-medium transition">
+        <i class="fa-solid fa-calendar-check text-base"></i>
+        <span class="text-[10px] leading-tight">日誌</span>
+        <span id="mobile-nav-dailylog-count"
+          class="hidden absolute top-0 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-white text-[9px] font-extrabold flex items-center justify-center">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 客製化彈窗訊息 MessageBox (避開手機底部導覽列) -->
   <div id="toastMessage"
-    class="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl text-xs flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300">
-    <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>
-    <span id="toastText">訊息已成功更新！</span>
+    class="fixed bottom-20 md:bottom-6 left-3 right-3 sm:left-auto sm:right-6 z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl text-xs flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300">
+    <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-sm shrink-0"></i>
+    <span id="toastText" class="leading-snug">訊息已成功更新！</span>
   </div>
 
   <script>
@@ -2455,15 +2547,27 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
       views.forEach(v => {
         const el = document.getElementById(`view-${v}`);
         const navEl = document.getElementById(`nav-${v}`);
+        const mNavEl = document.getElementById(`mnav-${v}`);
         if (el) el.classList.toggle('hidden', v !== viewName);
         if (navEl) {
           if (v === viewName) {
-            navEl.className = "tab-btn px-5 py-2 rounded-2xl font-bold text-xs md:text-sm bg-white text-slate-800 shadow-sm transition hover:scale-105 active:scale-95 flex items-center gap-2";
+            navEl.className = "tab-btn whitespace-nowrap shrink-0 px-4 sm:px-5 py-2 rounded-2xl font-bold text-xs md:text-sm bg-white text-slate-800 shadow-sm transition hover:scale-105 active:scale-95 flex items-center gap-2";
           } else {
-            navEl.className = "tab-btn px-4 py-2 rounded-2xl font-medium text-xs md:text-sm bg-white/15 hover:bg-white/25 text-white border border-white/10 transition hover:scale-105 flex items-center gap-2";
+            navEl.className = "tab-btn whitespace-nowrap shrink-0 px-3.5 sm:px-4 py-2 rounded-2xl font-medium text-xs md:text-sm bg-white/15 hover:bg-white/25 text-white border border-white/10 transition hover:scale-105 flex items-center gap-2";
           }
         }
+        if (mNavEl) {
+          const isDaily = v === 'dailylog';
+          const base = `${isDaily ? 'relative ' : ''}flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl transition`;
+          mNavEl.className = v === viewName
+            ? `${base} text-emerald-800 bg-emerald-50 font-bold`
+            : `${base} text-slate-500 font-medium`;
+        }
       });
+
+      if (window.innerWidth < 768) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
 
       if (viewName === 'dashboard') {
         setFilter('all');
@@ -3773,16 +3877,16 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
       const isGalleryActive = stageId === 'gallery';
       const galleryBtn = document.createElement('button');
       galleryBtn.onclick = () => renderSopSection('gallery');
-      galleryBtn.className = `w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between transition mb-1.5 ${isGalleryActive
+      galleryBtn.className = `shrink-0 whitespace-nowrap lg:whitespace-normal lg:w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition lg:mb-1.5 ${isGalleryActive
         ? 'bg-emerald-800 text-white shadow-sm ring-2 ring-emerald-600/30'
         : 'bg-emerald-50/90 hover:bg-emerald-100/80 text-emerald-900 border border-emerald-300 shadow-2xs'
         }`;
       galleryBtn.innerHTML = `
         <span class="flex items-center gap-2">
           <i class="fa-solid fa-images ${isGalleryActive ? 'text-emerald-200' : 'text-emerald-700'}"></i>
-          產品圖庫 (商品名稱/販售規格單位)
+          產品圖庫 <span class="hidden lg:inline">(商品名稱/販售規格單位)</span>
         </span>
-        <i class="fa-solid fa-angle-right text-[10px] opacity-60"></i>
+        <i class="fa-solid fa-angle-right text-[10px] opacity-60 hidden lg:inline"></i>
       `;
       navList.appendChild(galleryBtn);
 
@@ -3790,7 +3894,7 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
       const isScheduleActive = stageId === 'schedule';
       const scheduleBtn = document.createElement('button');
       scheduleBtn.onclick = () => renderSopSection('schedule');
-      scheduleBtn.className = `w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between transition mb-2 ${isScheduleActive
+      scheduleBtn.className = `shrink-0 whitespace-nowrap lg:whitespace-normal lg:w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition lg:mb-2 ${isScheduleActive
         ? 'bg-emerald-800 text-white shadow-sm ring-2 ring-emerald-600/30'
         : 'bg-amber-50/90 hover:bg-amber-100/80 text-amber-950 border border-amber-300 shadow-2xs'
         }`;
@@ -3799,13 +3903,13 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
           <i class="fa-solid fa-clock ${isScheduleActive ? 'text-emerald-200' : 'text-amber-600'}"></i>
           作業時間流程
         </span>
-        <i class="fa-solid fa-angle-right text-[10px] opacity-60"></i>
+        <i class="fa-solid fa-angle-right text-[10px] opacity-60 hidden lg:inline"></i>
       `;
       navList.appendChild(scheduleBtn);
 
-      // 分隔線（將產品圖庫、作業時間流程與下方六大階段區隔開）
+      // 分隔線（桌機垂直側欄顯示；手機橫向滑動列隱藏）
       const divider = document.createElement('div');
-      divider.className = "border-t border-slate-200/80 my-2";
+      divider.className = "hidden lg:block border-t border-slate-200/80 my-2";
       navList.appendChild(divider);
 
       // 2. 第一至第六階段按鈕清單
@@ -3813,7 +3917,7 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
         const btn = document.createElement('button');
         const isActive = s.id === stageId;
         btn.onclick = () => renderSopSection(s.id);
-        btn.className = `w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between transition ${isActive
+        btn.className = `shrink-0 whitespace-nowrap lg:whitespace-normal lg:w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 transition ${isActive
           ? 'bg-emerald-800 text-white shadow-sm'
           : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200'
           }`;
@@ -3822,7 +3926,7 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
             <i class="fa-solid ${s.icon} ${isActive ? 'text-emerald-200' : 'text-slate-400'}"></i>
             ${s.title}
           </span>
-          <i class="fa-solid fa-angle-right text-[10px] opacity-60"></i>
+          <i class="fa-solid fa-angle-right text-[10px] opacity-60 hidden lg:inline"></i>
         `;
         navList.appendChild(btn);
       });
@@ -5085,7 +5189,7 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
                 <span class="w-5 h-5 rounded-full bg-teal-100 text-teal-800 font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
                 <div class="text-xs font-bold text-slate-800 leading-relaxed">${questionPrompt}</div>
               </div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pl-7">
+              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2 pl-0 sm:pl-7">
                 ${q.options.map(opt => `
                   <label class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 cursor-pointer text-xs font-bold ${isCodeToName ? 'text-slate-700' : 'font-mono text-rose-600 text-sm'} transition">
                     <input type="radio" name="erp_quiz_opt_${idx}" value="${opt.value}" class="text-teal-700 focus:ring-teal-600 shrink-0">
@@ -6166,6 +6270,11 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
     function updateDailyLogNavBadge() {
       const badge = document.getElementById('nav-dailylog-count');
       if (badge) badge.innerText = dailyLearningLogs.length;
+      const mBadge = document.getElementById('mobile-nav-dailylog-count');
+      if (mBadge) {
+        mBadge.innerText = dailyLearningLogs.length;
+        mBadge.classList.toggle('hidden', dailyLearningLogs.length === 0);
+      }
     }
 
     function initDailyLogSection() {
