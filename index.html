@@ -126,27 +126,40 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
     <div id="view-dashboard" class="space-y-6">
 
       <!-- 階段快速過濾列與搜尋列 (僅於首頁呈現) -->
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="setFilter('all')" id="pill-all"
-            class="stage-pill px-4 py-2 rounded-full bg-emerald-800 text-white font-bold text-xs md:text-sm flex items-center gap-2 shadow-sm transition hover:scale-105 active:scale-95">
-            <i class="fa-solid fa-users text-emerald-200"></i>
-            <span>員工名單</span>
-            <span id="trainee-badge-count"
-              class="bg-emerald-950 text-emerald-100 px-2 py-0.5 rounded-full text-xs font-bold">0</span>
-          </button>
+      <div class="space-y-2.5">
+        <!-- 第一行：員工名單、新進人員 + 搜尋列 -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="setFilter('all')" id="pill-all"
+              class="stage-pill px-4 py-2 rounded-full bg-emerald-800 text-white font-bold text-xs md:text-sm flex items-center gap-2 shadow-sm transition hover:scale-105 active:scale-95 whitespace-nowrap">
+              <i class="fa-solid fa-users text-emerald-200"></i>
+              <span>員工名單</span>
+              <span id="trainee-badge-count"
+                class="bg-emerald-950 text-emerald-100 px-2 py-0.5 rounded-full text-xs font-bold">0</span>
+            </button>
 
-          <!-- 新進人員 (入職3個月以內) 篩選標籤 -->
-          <button onclick="setFilter('newbie')" id="pill-newbie"
-            class="stage-pill px-4 py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-semibold flex items-center gap-1.5 border border-emerald-300 shadow-sm transition hover:scale-105">
-            <i class="fa-solid fa-seedling text-emerald-600"></i>
-            <span>新進人員 <span class="text-[11px] font-normal text-slate-500">(入職3個月內)</span></span>
-            <span id="newbie-badge-count"
-              class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-xs font-bold">0</span>
-          </button>
+            <!-- 新進人員 (入職3個月以內) 篩選標籤 -->
+            <button onclick="setFilter('newbie')" id="pill-newbie"
+              class="stage-pill px-4 py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-semibold flex items-center gap-1.5 border border-emerald-300 shadow-sm transition hover:scale-105 whitespace-nowrap">
+              <i class="fa-solid fa-seedling text-emerald-600"></i>
+              <span>新進人員 <span class="text-[11px] font-normal text-slate-500">(入職3個月內)</span></span>
+              <span id="newbie-badge-count"
+                class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-xs font-bold">0</span>
+            </button>
+          </div>
 
+          <!-- 搜尋列 -->
+          <div class="relative w-full sm:w-64">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+            <input type="text" id="searchInput" oninput="renderTraineeTable()" placeholder="搜尋姓名、工號、帶訓員..."
+              class="w-full pl-9 pr-4 py-1.5 text-xs rounded-full border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-transparent bg-white shadow-sm">
+          </div>
+        </div>
+
+        <!-- 第二行：第一階段 ~ 第六階段平行同一行 -->
+        <div class="flex flex-wrap lg:flex-nowrap items-center gap-2 overflow-x-auto pb-0.5">
           <button onclick="setFilter('stage1')" id="pill-stage1"
-            class="stage-pill px-4 py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-medium flex items-center gap-1.5 border border-slate-200 shadow-sm transition hover:scale-105">
+            class="stage-pill px-3.5 py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-medium flex items-center gap-1.5 border border-slate-200 shadow-sm transition hover:scale-105 whitespace-nowrap shrink-0">
             <i class="fa-solid fa-scale-balanced text-rose-500"></i>
             <span>第一階段: 分秤</span>
             <span id="stage1-badge-count"
@@ -154,7 +167,7 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
           </button>
 
           <button onclick="setFilter('stage2')" id="pill-stage2"
-            class="stage-pill px-4 py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-medium flex items-center gap-1.5 border border-slate-200 shadow-sm transition hover:scale-105">
+            class="stage-pill px-3.5 py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-medium flex items-center gap-1.5 border border-slate-200 shadow-sm transition hover:scale-105 whitespace-nowrap shrink-0">
             <i class="fa-solid fa-dolly text-amber-500"></i>
             <span>第二階段: 拉料</span>
             <span id="stage2-badge-count"
@@ -162,7 +175,7 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
           </button>
 
           <button onclick="setFilter('stage3')" id="pill-stage3"
-            class="stage-pill px-4 py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-medium flex items-center gap-1.5 border border-slate-200 shadow-sm transition hover:scale-105">
+            class="stage-pill px-3.5 py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-medium flex items-center gap-1.5 border border-slate-200 shadow-sm transition hover:scale-105 whitespace-nowrap shrink-0">
             <i class="fa-solid fa-boxes-packing text-purple-500"></i>
             <span>第三階段: 組合</span>
             <span id="stage3-badge-count"
@@ -170,7 +183,7 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
           </button>
 
           <button onclick="setFilter('stage4')" id="pill-stage4"
-            class="stage-pill px-4 py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-medium flex items-center gap-1.5 border border-slate-200 shadow-sm transition hover:scale-105">
+            class="stage-pill px-3.5 py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-medium flex items-center gap-1.5 border border-slate-200 shadow-sm transition hover:scale-105 whitespace-nowrap shrink-0">
             <i class="fa-solid fa-truck-ramp-box text-sky-500"></i>
             <span>第四階段: 特殊備貨</span>
             <span id="stage4-badge-count"
@@ -178,7 +191,7 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
           </button>
 
           <button onclick="setFilter('stage5')" id="pill-stage5"
-            class="stage-pill px-4 py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-medium flex items-center gap-1.5 border border-slate-200 shadow-sm transition hover:scale-105">
+            class="stage-pill px-3.5 py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-medium flex items-center gap-1.5 border border-slate-200 shadow-sm transition hover:scale-105 whitespace-nowrap shrink-0">
             <i class="fa-solid fa-receipt text-teal-500"></i>
             <span>第五階段: 打單</span>
             <span id="stage5-badge-count"
@@ -186,19 +199,12 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
           </button>
 
           <button onclick="setFilter('stage6')" id="pill-stage6"
-            class="stage-pill px-4 py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-medium flex items-center gap-1.5 border border-slate-200 shadow-sm transition hover:scale-105">
+            class="stage-pill px-3.5 py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-medium flex items-center gap-1.5 border border-slate-200 shadow-sm transition hover:scale-105 whitespace-nowrap shrink-0">
             <i class="fa-solid fa-headset text-green-600"></i>
             <span>第六階段: 客服</span>
             <span id="stage6-badge-count"
               class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full text-xs font-bold">0</span>
           </button>
-        </div>
-
-        <!-- 搜尋列 -->
-        <div class="relative w-full sm:w-64">
-          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
-          <input type="text" id="searchInput" oninput="renderTraineeTable()" placeholder="搜尋姓名、工號、帶訓員..."
-            class="w-full pl-9 pr-4 py-1.5 text-xs rounded-full border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-transparent bg-white shadow-sm">
         </div>
       </div>
 
@@ -2958,12 +2964,14 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
       currentFilter = filterVal;
       const pills = document.querySelectorAll('.stage-pill');
       pills.forEach(p => {
+        const isStagePill = p.id.startsWith('pill-stage');
+        const padX = isStagePill ? 'px-3.5' : 'px-4';
         if (p.id === `pill-${filterVal}`) {
-          p.className = "stage-pill px-4 py-2 rounded-full bg-emerald-800 text-white font-bold text-xs md:text-sm flex items-center gap-2 shadow-sm transition hover:scale-105 active:scale-95";
+          p.className = `stage-pill ${padX} py-2 rounded-full bg-emerald-800 text-white font-bold text-xs md:text-sm flex items-center gap-2 shadow-sm transition hover:scale-105 active:scale-95 whitespace-nowrap shrink-0`;
         } else {
           const isNewbie = p.id === 'pill-newbie';
           const borderClass = isNewbie ? 'border-emerald-300' : 'border-slate-200';
-          p.className = `stage-pill px-4 py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-medium flex items-center gap-1.5 border ${borderClass} shadow-sm transition hover:scale-105`;
+          p.className = `stage-pill ${padX} py-2 rounded-full bg-white hover:bg-emerald-50 text-slate-700 text-xs md:text-sm font-medium flex items-center gap-1.5 border ${borderClass} shadow-sm transition hover:scale-105 whitespace-nowrap shrink-0`;
         }
       });
       renderTraineeTable();
