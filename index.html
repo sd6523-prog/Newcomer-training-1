@@ -296,12 +296,13 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
                     class="rounded text-emerald-700 focus:ring-emerald-600">
                 </th>
                 <th class="py-3.5 px-3 w-12 text-center text-slate-400">#</th>
-                <th class="py-3.5 px-4 whitespace-nowrap" id="th-trainee-name">姓名</th>
                 <th class="py-3.5 px-4 col-standard-only whitespace-nowrap">員工編號</th>
+                <th class="py-3.5 px-4 whitespace-nowrap" id="th-trainee-name">姓名</th>
                 <th class="py-3.5 px-4 col-standard-only whitespace-nowrap">到職日期</th>
-                <th class="py-3.5 px-4 whitespace-nowrap" id="th-trainee-mentor">主要帶訓人員</th>
-                <th class="py-3.5 px-4 whitespace-nowrap">目前學習階段</th>
+                <th class="py-3.5 px-4 whitespace-nowrap">入職天數</th>
+                <th class="py-3.5 px-4 whitespace-nowrap" id="th-trainee-mentor">帶訓人員</th>
                 <th class="py-3.5 px-4 min-w-[170px] whitespace-nowrap">進度概況</th>
+                <th class="py-3.5 px-4 whitespace-nowrap">目前學習階段</th>
                 <th class="py-3.5 px-4 col-standard-only whitespace-nowrap">最新評核狀態</th>
                 <th class="py-3.5 px-4 text-center whitespace-nowrap">操作</th>
               </tr>
@@ -3463,13 +3464,56 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
       openGalleryLightbox(nextIdx, 0);
     }
 
-    function isWithinThreeMonths(onboardDateStr) {
-      if (!onboardDateStr) return false;
-      const onboard = new Date(onboardDateStr);
+    function parseLocalDate(dateStr) {
+      if (!dateStr) return null;
+      const normalized = String(dateStr).trim().replace(/\//g, '-');
+      const m = normalized.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (m) {
+        return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      }
+      const d = new Date(dateStr);
+      return isNaN(d.getTime()) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    }
+
+    function getOnboardDays(onboardDateStr) {
+      const onboard = parseLocalDate(onboardDateStr);
+      if (!onboard) return null;
       const now = new Date();
-      const diffTime = now.getTime() - onboard.getTime();
-      const diffDays = diffTime / (1000 * 3600 * 24);
-      return diffDays >= 0 && diffDays <= 90;
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      return Math.floor((today.getTime() - onboard.getTime()) / (1000 * 60 * 60 * 24));
+    }
+
+    function formatOnboardDurationHint(days) {
+      if (days === null || days < 0) return '';
+      if (days < 30) return `已入職 ${days} 天`;
+      const years = Math.floor(days / 365);
+      const remDays = days % 365;
+      const months = Math.floor(remDays / 30);
+      if (years > 0) {
+        return months > 0 ? `約 ${years} 年 ${months} 個月` : `約 ${years} 年`;
+      }
+      return `約 ${months} 個月`;
+    }
+
+    function renderOnboardDaysCell(onboardDateStr) {
+      const days = getOnboardDays(onboardDateStr);
+      if (days === null) {
+        return `<span class="text-slate-400 text-xs">—</span>`;
+      }
+      if (days < 0) {
+        const remain = Math.abs(days);
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap" title="距離到職日尚餘 ${remain} 天">尚未到職 (${remain}天)</span>`;
+      }
+      const hint = formatOnboardDurationHint(days);
+      if (days <= 90) {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-bold font-mono bg-emerald-50 text-emerald-800 border border-emerald-200 whitespace-nowrap" title="${hint}（90天內新進人員）">${days.toLocaleString()} 天</span>`;
+      }
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-semibold font-mono bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap" title="${hint}">${days.toLocaleString()} 天</span>`;
+    }
+
+    function isWithinThreeMonths(onboardDateStr) {
+      const days = getOnboardDays(onboardDateStr);
+      return days !== null && days >= 0 && days <= 90;
     }
 
     function setFilter(filterVal) {
@@ -3687,7 +3731,7 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
       const thName = document.getElementById('th-trainee-name');
       if (thName) thName.innerText = isNewbieView ? '新進人員名單' : '姓名';
       const thMentor = document.getElementById('th-trainee-mentor');
-      if (thMentor) thMentor.innerText = isNewbieView ? '主要帶訓人員' : '帶訓人員 (導師)';
+      if (thMentor) thMentor.innerText = isNewbieView ? '主要帶訓人員' : '帶訓人員';
 
       const searchKeyword = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
 
@@ -3714,7 +3758,7 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
           const emptyDesc = emptyState.querySelector('p.text-xs');
           if (currentFilter === 'newbie') {
             if (emptyTitle) emptyTitle.innerText = '目前暫無入職 3 個月內之新進人員';
-            if (emptyDesc) emptyDesc.innerText = '可點擊右上方「新增新進員工」建檔，系統將顯示：新進人員名單 + 主要帶訓人員 + 目前學習階段 + 進度概況。';
+            if (emptyDesc) emptyDesc.innerText = '可點擊右上方「新增新進員工」建檔，系統將顯示：新進人員名單 + 入職天數 + 主要帶訓人員 + 進度概況 + 目前學習階段。';
           } else if (currentFilter.startsWith('stage')) {
             const targetStage = parseInt(currentFilter.replace('stage', ''), 10);
             const stTitle = getStageDisplayText(targetStage);
@@ -3827,6 +3871,7 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
               <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleSelectTrainee('${t.id}')" class="rounded text-emerald-700 focus:ring-emerald-600">
             </td>
             <td class="py-3 px-3 text-center text-xs text-slate-400 font-mono">${idx + 1}</td>
+            <td class="py-3 px-4 font-mono text-xs text-slate-500 whitespace-nowrap ${isNewbieView ? 'hidden' : ''}">${t.empId}</td>
             <td class="py-3 px-4 font-bold text-slate-800 whitespace-nowrap">
               <div class="flex items-center flex-nowrap gap-1.5 whitespace-nowrap">
                 <button onclick="openDetailModal('${t.id}')" class="text-left text-emerald-800 hover:text-emerald-950 hover:underline inline-flex items-center gap-1 whitespace-nowrap shrink-0">
@@ -3836,13 +3881,12 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
                 ${isNewbie ? '<span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded font-medium border border-emerald-300 whitespace-nowrap shrink-0">新進</span>' : ''}
               </div>
             </td>
-            <td class="py-3 px-4 font-mono text-xs text-slate-500 whitespace-nowrap ${isNewbieView ? 'hidden' : ''}">${t.empId}</td>
             <td class="py-3 px-4 text-xs text-slate-600 whitespace-nowrap ${isNewbieView ? 'hidden' : ''}">${t.onboardDate}</td>
+            <td class="py-3 px-4 text-xs whitespace-nowrap">
+              ${renderOnboardDaysCell(t.onboardDate)}
+            </td>
             <td class="py-3 px-4 text-xs text-slate-700 whitespace-nowrap">
               ${mentorCellHtml}
-            </td>
-            <td class="py-3 px-4 text-xs whitespace-nowrap">
-              ${stageSelectHtml}
             </td>
             <td class="py-3 px-4 whitespace-nowrap">
               <div class="space-y-1">
@@ -3854,6 +3898,9 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
                   <div class="bg-emerald-600 h-full rounded-full transition-all duration-300" style="width: ${pct}%"></div>
                 </div>
               </div>
+            </td>
+            <td class="py-3 px-4 text-xs whitespace-nowrap">
+              ${stageSelectHtml}
             </td>
             <td class="py-3 px-4 text-xs whitespace-nowrap ${isNewbieView ? 'hidden' : ''}">
               ${lastPassedSelectHtml}
@@ -3921,7 +3968,10 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
       document.getElementById('modal-name').innerText = t.name;
       document.getElementById('modal-emp-id').innerText = t.empId;
       document.getElementById('modal-avatar-text').innerText = t.name.charAt(0);
-      document.getElementById('modal-onboard-date').innerText = t.onboardDate;
+      const modalDays = getOnboardDays(t.onboardDate);
+      document.getElementById('modal-onboard-date').innerText =
+        modalDays === null ? t.onboardDate
+          : (modalDays < 0 ? `${t.onboardDate}（尚未到職）` : `${t.onboardDate}（入職 ${modalDays.toLocaleString()} 天）`);
       document.getElementById('modal-mentor').innerText = t.mentor;
       document.getElementById('modal-period').innerText = t.period;
       document.getElementById('modal-status-badge').innerText = t.assessmentStatus;
