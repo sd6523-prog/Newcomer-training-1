@@ -887,6 +887,277 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
           </button>
         </div>
       </div>
+
+      <!-- 細心度與專注力特訓小遊戲專區 (4 款互動小遊戲) -->
+      <div id="focus-games-card"
+        class="bg-white rounded-3xl p-6 md:p-8 border border-slate-200 shadow-sm max-w-4xl mx-auto">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+          <div>
+            <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-brain text-indigo-600"></i> 細心度與專注力特訓小遊戲（4 款互動挑戰）
+            </h3>
+            <p class="text-xs text-slate-500 mt-1">
+              專為理貨、分秤與打單現場設計的暖腦遊戲：每天花 3 分鐘訓練校對眼力、視覺掃描專注度、抗干擾判斷與品項短期記憶，減少打錯單與拿錯貨！
+            </p>
+          </div>
+          <span id="focus-games-best-summary"
+            class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200 text-[11px] font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-trophy text-amber-500"></i> 個人最佳紀錄自動保存
+          </span>
+        </div>
+
+        <!-- 四款小遊戲切換分頁列 -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 mb-5">
+          <button type="button" id="fgame-tab-spot" onclick="switchFocusGame('spot')"
+            class="p-3 rounded-2xl border-2 border-indigo-600 bg-indigo-50/80 text-left transition shadow-2xs">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="text-base">🔍</span>
+              <span id="fgame-best-spot" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white text-indigo-700 border border-indigo-200">未挑戰</span>
+            </div>
+            <div class="text-xs font-extrabold text-indigo-950">單據大家來找碴</div>
+            <div class="text-[10px] text-slate-500 mt-0.5">校對品號/單位/數量</div>
+          </button>
+
+          <button type="button" id="fgame-tab-schulte" onclick="switchFocusGame('schulte')"
+            class="p-3 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-indigo-50/40 text-left transition">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="text-base">🔢</span>
+              <span id="fgame-best-schulte" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white text-slate-500 border border-slate-200">未挑戰</span>
+            </div>
+            <div class="text-xs font-extrabold text-slate-800">舒爾特專注力方格</div>
+            <div class="text-[10px] text-slate-500 mt-0.5">眼球掃描與聚焦速度</div>
+          </button>
+
+          <button type="button" id="fgame-tab-stroop" onclick="switchFocusGame('stroop')"
+            class="p-3 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-indigo-50/40 text-left transition">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="text-base">🎨</span>
+              <span id="fgame-best-stroop" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white text-slate-500 border border-slate-200">未挑戰</span>
+            </div>
+            <div class="text-xs font-extrabold text-slate-800">束繩色字防干擾</div>
+            <div class="text-[10px] text-slate-500 mt-0.5">Stroop 大腦抗眼花特訓</div>
+          </button>
+
+          <button type="button" id="fgame-tab-memory" onclick="switchFocusGame('memory')"
+            class="p-3 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-indigo-50/40 text-left transition">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="text-base">📦</span>
+              <span id="fgame-best-memory" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white text-slate-500 border border-slate-200">未挑戰</span>
+            </div>
+            <div class="text-xs font-extrabold text-slate-800">品項瞬間記憶翻牌</div>
+            <div class="text-[10px] text-slate-500 mt-0.5">代碼／實拍圖記憶配對</div>
+          </button>
+        </div>
+
+        <!-- 遊戲 1：單據品號大家來找碴 -->
+        <div id="fgame-panel-spot" class="space-y-4">
+          <div class="bg-indigo-50/60 border border-indigo-200/80 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="font-extrabold text-indigo-950"><i class="fa-solid fa-magnifying-glass text-indigo-600 mr-1"></i>任務：</span>
+              <span class="text-slate-700">對照左側「客戶原始訂單」，點出右側「系統明細」中所有<b>藏錯的格子</b>（品號差一碼、單位斤/KG、數量、品名認證）！</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="spot-diff-select" onchange="initSpotDiffGame()"
+                class="px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-white text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="3" selected>普通（找出 3 處錯誤）</option>
+                <option value="4">進階（找出 4 處錯誤）</option>
+                <option value="5">魔鬼（找出 5 處錯誤）</option>
+              </select>
+              <button type="button" onclick="initSpotDiffGame()"
+                class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-2xs">
+                <i class="fa-solid fa-rotate mr-1"></i> 換一張新單據
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="text-indigo-700"><i class="fa-solid fa-bullseye mr-1"></i>進度：<span id="spot-found-count">0</span> / <span id="spot-total-errors">3</span> 處</span>
+              <span class="text-rose-600"><i class="fa-solid fa-circle-xmark mr-1"></i>誤點：<span id="spot-wrong-clicks">0</span> 次</span>
+            </div>
+            <span class="font-mono text-slate-700"><i class="fa-regular fa-clock mr-1 text-indigo-600"></i>耗時：<span id="spot-timer">0.0</span> 秒</span>
+          </div>
+
+          <div id="spot-result-banner" class="hidden p-3.5 rounded-2xl border border-emerald-300 bg-emerald-50 text-xs flex flex-wrap items-center justify-between gap-2">
+            <div id="spot-result-text" class="font-extrabold text-emerald-900"></div>
+            <button type="button" onclick="initSpotDiffGame()" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition">再挑戰下一張單！</button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div class="border border-slate-200 rounded-2xl overflow-hidden bg-white">
+              <div class="px-3.5 py-2 bg-slate-100 border-b border-slate-200 text-xs font-extrabold text-slate-700 flex items-center justify-between">
+                <span><i class="fa-regular fa-file-lines text-slate-500 mr-1"></i> 客戶原始訂單（標準答案）</span>
+                <span class="text-[10px] font-semibold text-slate-500">以此為準</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs border-collapse">
+                  <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                    <tr>
+                      <th class="py-2 px-2.5">品號</th>
+                      <th class="py-2 px-2.5">品項名稱</th>
+                      <th class="py-2 px-2.5">單位</th>
+                      <th class="py-2 px-2.5 text-right">數量</th>
+                    </tr>
+                  </thead>
+                  <tbody id="spot-left-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="border-2 border-indigo-200 rounded-2xl overflow-hidden bg-white">
+              <div class="px-3.5 py-2 bg-indigo-50 border-b border-indigo-200 text-xs font-extrabold text-indigo-900 flex items-center justify-between">
+                <span><i class="fa-solid fa-computer text-indigo-600 mr-1"></i> 系統理貨／打單明細（請點擊有錯的格子！）</span>
+                <span class="text-[10px] font-bold text-indigo-600">點擊糾錯</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs border-collapse">
+                  <thead class="bg-indigo-50/40 text-indigo-900 border-b border-indigo-100">
+                    <tr>
+                      <th class="py-2 px-2.5">品號</th>
+                      <th class="py-2 px-2.5">品項名稱</th>
+                      <th class="py-2 px-2.5">單位</th>
+                      <th class="py-2 px-2.5 text-right">數量</th>
+                    </tr>
+                  </thead>
+                  <tbody id="spot-right-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div id="spot-found-log" class="hidden bg-emerald-50/60 border border-emerald-200 rounded-2xl p-3 text-xs space-y-1">
+            <div class="font-extrabold text-emerald-900 text-[11px]"><i class="fa-solid fa-check-double mr-1"></i>已抓出的錯誤明細：</div>
+            <div id="spot-found-log-items" class="space-y-1 text-[11px] text-slate-700"></div>
+          </div>
+        </div>
+
+        <!-- 遊戲 2：舒爾特專注力方格 -->
+        <div id="fgame-panel-schulte" class="hidden space-y-4">
+          <div class="bg-sky-50/60 border border-sky-200/80 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="text-xs text-slate-700">
+              <span class="font-extrabold text-sky-950"><i class="fa-solid fa-eye text-sky-600 mr-1"></i>玩法：</span>
+              視線聚焦在方格中央，用餘光快速掃描，以最快速度<b>從小到大依序點擊</b>，訓練貨架儲位與單據搜尋專注力！
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="schulte-mode-select" onchange="initSchulteGame()"
+                class="px-2.5 py-1.5 rounded-xl border border-sky-200 bg-white text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                <option value="3">3 × 3 暖身（1 ~ 9）</option>
+                <option value="4" selected>4 × 4 標準（1 ~ 16）</option>
+                <option value="5">5 × 5 高手（1 ~ 25）</option>
+                <option value="erp4">4 × 4 ERP 代碼版（A01 ~ A16）</option>
+              </select>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-sky-200 text-[11px] font-bold text-slate-700 cursor-pointer">
+                <input type="checkbox" id="schulte-blind-mode" onchange="initSchulteGame()" class="rounded text-sky-600" />
+                魔鬼模式(不標已點)
+              </label>
+              <button type="button" onclick="initSchulteGame()"
+                class="px-3 py-1.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold transition shadow-2xs">
+                <i class="fa-solid fa-rotate mr-1"></i> 重新洗牌
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="text-sky-800">下一個目標：<span id="schulte-next-target" class="inline-block px-2.5 py-0.5 rounded-lg bg-sky-600 text-white font-mono text-sm ml-1">1</span></span>
+              <span class="text-rose-600">失誤：<span id="schulte-errors">0</span> 次</span>
+            </div>
+            <span class="font-mono text-slate-700 text-sm"><i class="fa-regular fa-clock mr-1 text-sky-600"></i><span id="schulte-timer">0.0</span> 秒</span>
+          </div>
+
+          <div id="schulte-result-banner" class="hidden p-3.5 rounded-2xl border border-emerald-300 bg-emerald-50 text-xs flex flex-wrap items-center justify-between gap-2">
+            <div id="schulte-result-text" class="font-extrabold text-emerald-900"></div>
+            <button type="button" onclick="initSchulteGame()" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition">再衝一次最快紀錄！</button>
+          </div>
+
+          <div id="schulte-grid" class="grid grid-cols-4 gap-2.5 max-w-md mx-auto py-2">
+            <!-- JS 動態產生舒爾特方格 -->
+          </div>
+        </div>
+
+        <!-- 遊戲 3：束繩色字防干擾挑戰 (Stroop 效應) -->
+        <div id="fgame-panel-stroop" class="hidden space-y-4">
+          <div class="bg-rose-50/60 border border-rose-200/80 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="text-xs text-slate-700">
+              <span class="font-extrabold text-rose-950"><i class="fa-solid fa-bolt text-rose-600 mr-1"></i>玩法：</span>
+              每題指令會隨機切換「看<b>字體顏色</b>」或「看<b>文字意思</b>」，別被眼前的顏色騙了！結合現場五大束繩色（藍/黃/綠/紅/白），共 12 題極限抗干擾！
+            </div>
+            <button type="button" onclick="startStroopGame()"
+              class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shadow-2xs">
+              <i class="fa-solid fa-play mr-1"></i> 開始 / 重新挑戰 (12題)
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="text-slate-700">進度：<span id="stroop-progress">0 / 12</span></span>
+              <span class="text-emerald-700">答對：<span id="stroop-correct">0</span></span>
+              <span class="text-amber-600">連擊 Combo：<span id="stroop-combo">0</span> 🔥</span>
+            </div>
+            <span class="font-mono text-slate-700"><i class="fa-regular fa-clock mr-1 text-rose-500"></i><span id="stroop-timer">0.0</span> 秒</span>
+          </div>
+
+          <div id="stroop-stage" class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center space-y-5 max-w-xl mx-auto">
+            <div id="stroop-instruction" class="inline-block px-4 py-1.5 rounded-full bg-indigo-100 text-indigo-900 font-extrabold text-xs">
+              點擊上方「開始挑戰」立即測驗大腦抗干擾專注力！
+            </div>
+            <div id="stroop-word-box" class="min-h-[84px] flex items-center justify-center rounded-2xl bg-slate-800/95 shadow-inner px-6 py-4">
+              <span id="stroop-word" class="text-3xl sm:text-4xl font-black tracking-widest text-white">準備開始</span>
+            </div>
+            <div id="stroop-feedback" class="h-5 text-xs font-extrabold"></div>
+            <div id="stroop-buttons" class="grid grid-cols-5 gap-2">
+              <button type="button" onclick="answerStroop('blue')" class="py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm shadow-sm active:scale-95 transition">藍色</button>
+              <button type="button" onclick="answerStroop('yellow')" class="py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-xs sm:text-sm shadow-sm active:scale-95 transition">黃色</button>
+              <button type="button" onclick="answerStroop('green')" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-sm active:scale-95 transition">綠色</button>
+              <button type="button" onclick="answerStroop('red')" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs sm:text-sm shadow-sm active:scale-95 transition">紅色</button>
+              <button type="button" onclick="answerStroop('white')" class="py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border-2 border-slate-300 font-extrabold text-xs sm:text-sm shadow-sm active:scale-95 transition">白色</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 遊戲 4：理貨品項瞬間記憶翻牌 -->
+        <div id="fgame-panel-memory" class="hidden space-y-4">
+          <div class="bg-amber-50/60 border border-amber-200/80 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="text-xs text-slate-700">
+              <span class="font-extrabold text-amber-950"><i class="fa-solid fa-clone text-amber-600 mr-1"></i>玩法：</span>
+              每次翻開兩張卡片，將<b>對應的「品名 ↔ 紅色代碼」或「商品實拍圖 ↔ 品名」</b>配對消除，挑戰最少步數通關！
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="memory-theme-select" onchange="initMemoryGame()"
+                class="px-2.5 py-1.5 rounded-xl border border-amber-200 bg-white text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="code" selected>🏷️ 品名 ↔ ERP 紅色代碼</option>
+                <option value="photo">📸 商品實拍圖 ↔ 品名</option>
+              </select>
+              <select id="memory-pairs-select" onchange="initMemoryGame()"
+                class="px-2.5 py-1.5 rounded-xl border border-amber-200 bg-white text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="6" selected>6 組（12 張卡片）</option>
+                <option value="8">8 組（16 張卡片）</option>
+              </select>
+              <button type="button" onclick="initMemoryGame()"
+                class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shadow-2xs">
+                <i class="fa-solid fa-rotate mr-1"></i> 重新洗牌
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="text-amber-800">已配對：<span id="memory-matched">0</span> / <span id="memory-total-pairs">6</span> 組</span>
+              <span class="text-slate-700">翻牌步數：<span id="memory-moves">0</span> 步</span>
+            </div>
+            <span class="font-mono text-slate-700"><i class="fa-regular fa-clock mr-1 text-amber-600"></i><span id="memory-timer">0.0</span> 秒</span>
+          </div>
+
+          <div id="memory-result-banner" class="hidden p-3.5 rounded-2xl border border-emerald-300 bg-emerald-50 text-xs flex flex-wrap items-center justify-between gap-2">
+            <div id="memory-result-text" class="font-extrabold text-emerald-900"></div>
+            <button type="button" onclick="initMemoryGame()" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition">再玩一局！</button>
+          </div>
+
+          <div id="memory-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+            <!-- JS 動態產生記憶翻牌卡片 -->
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- 視圖4：升階考核專區 -->
@@ -2707,6 +2978,10 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
         }
       });
 
+      if (viewName !== 'exam' && typeof stopAllFocusGameTimers === 'function') {
+        stopAllFocusGameTimers();
+      }
+
       if (viewName === 'dashboard') {
         setFilter('all');
       } else if (viewName === 'sop') {
@@ -2720,6 +2995,7 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
         renderProductRecognitionQuiz(currentProductQuizCount || 5);
         initErpCheatSheet();
         renderErpCodeQuiz(currentErpQuizCount || 8);
+        initFocusGamesSection();
       } else if (viewName === 'assessment') {
         initAssessmentFormsSection();
         renderAssessmentHistory();
@@ -7104,10 +7380,564 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
       showToast(`已成功匯出 ${rows.length} 筆每日學習紀錄 Excel！`);
     }
 
+    // -------------------------------------------------------------------------
+    // 13. 細心度與專注力特訓小遊戲專區 (4 款互動小遊戲)
+    // -------------------------------------------------------------------------
+    const FOCUS_GAMES_BEST_KEY = 'greenlife_focus_games_best_v1';
+    let focusGamesBest = {};
+    let activeFocusGame = 'spot';
+    let focusGamesInitialized = false;
+
+    function loadFocusGamesBest() {
+      try {
+        const raw = localStorage.getItem(FOCUS_GAMES_BEST_KEY);
+        if (raw) focusGamesBest = JSON.parse(raw) || {};
+      } catch (e) {
+        focusGamesBest = {};
+      }
+      renderFocusGamesBestBadges();
+    }
+
+    function saveFocusGamesBest() {
+      try {
+        localStorage.setItem(FOCUS_GAMES_BEST_KEY, JSON.stringify(focusGamesBest));
+      } catch (e) {}
+      renderFocusGamesBestBadges();
+    }
+
+    function renderFocusGamesBestBadges() {
+      const elSpot = document.getElementById('fgame-best-spot');
+      const elSchulte = document.getElementById('fgame-best-schulte');
+      const elStroop = document.getElementById('fgame-best-stroop');
+      const elMemory = document.getElementById('fgame-best-memory');
+      if (elSpot) elSpot.innerText = focusGamesBest.spot ? `最佳 ${focusGamesBest.spot}s` : '未挑戰';
+      if (elSchulte) elSchulte.innerText = focusGamesBest.schulte ? `最佳 ${focusGamesBest.schulte}s` : '未挑戰';
+      if (elStroop) elStroop.innerText = focusGamesBest.stroop ? `最高 ${focusGamesBest.stroop}分` : '未挑戰';
+      if (elMemory) elMemory.innerText = focusGamesBest.memory ? `最少 ${focusGamesBest.memory}步` : '未挑戰';
+    }
+
+    function stopAllFocusGameTimers() {
+      if (spotState.timerId) { clearInterval(spotState.timerId); spotState.timerId = null; }
+      if (schulteState.timerId) { clearInterval(schulteState.timerId); schulteState.timerId = null; }
+      if (stroopState.timerId) { clearInterval(stroopState.timerId); stroopState.timerId = null; }
+      if (memoryState.timerId) { clearInterval(memoryState.timerId); memoryState.timerId = null; }
+    }
+
+    function initFocusGamesSection() {
+      loadFocusGamesBest();
+      if (!focusGamesInitialized) {
+        focusGamesInitialized = true;
+        switchFocusGame('spot');
+      }
+    }
+
+    function switchFocusGame(gameKey) {
+      stopAllFocusGameTimers();
+      activeFocusGame = gameKey || 'spot';
+      const games = ['spot', 'schulte', 'stroop', 'memory'];
+      games.forEach(g => {
+        const panel = document.getElementById(`fgame-panel-${g}`);
+        const tab = document.getElementById(`fgame-tab-${g}`);
+        const isActive = g === activeFocusGame;
+        if (panel) panel.classList.toggle('hidden', !isActive);
+        if (tab) {
+          tab.className = isActive
+            ? 'p-3 rounded-2xl border-2 border-indigo-600 bg-indigo-50/80 text-left transition shadow-2xs'
+            : 'p-3 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-indigo-50/40 text-left transition';
+        }
+      });
+
+      if (activeFocusGame === 'spot') initSpotDiffGame();
+      else if (activeFocusGame === 'schulte') initSchulteGame();
+      else if (activeFocusGame === 'stroop') resetStroopUI();
+      else if (activeFocusGame === 'memory') initMemoryGame();
+    }
+
+    // ---- 遊戲 1：單據品號大家來找碴 ----
+    const SPOT_ORDER_POOL = [
+      { code: 'A010A0101', name: '香菇［大］', unit: '3KG/包', qty: 12, altCode: 'A010A0201', altName: '履歷香菇［大］', altUnit: '3斤/包', altQty: 21 },
+      { code: 'A010B0101', name: '香菇［中］', unit: '600g/盒', qty: 18, altCode: 'A010C0101', altName: '香菇［中-特］', altUnit: '500g/盒', altQty: 15 },
+      { code: 'A020C0101', name: '杏鮑菇C', unit: '3KG/包', qty: 8, altCode: 'A020C1101', altName: '杏鮑菇小C', altUnit: '3斤/包', altQty: 6 },
+      { code: 'A0201A101', name: '杏鮑菇A+', unit: '1KG/包', qty: 15, altCode: 'A020A0101', altName: '杏鮑菇A', altUnit: '1斤/包', altQty: 13 },
+      { code: 'A030A0101', name: '木耳［大］', unit: '5斤/包', qty: 10, altCode: 'A030A0301', altName: '有機木耳［大］', altUnit: '5KG/包', altQty: 16 },
+      { code: 'A04000304', name: '有機銀耳［袋裝］', unit: '150g/包', qty: 24, altCode: 'A04000301', altName: '有機銀耳［盒裝］', altUnit: '200g/包', altQty: 42 },
+      { code: 'A050A0101', name: '金針菇A', unit: '5KG/包', qty: 6, altCode: 'A050A0103', altName: '豐生-金針菇A', altUnit: '5斤/包', altQty: 9 },
+      { code: 'A06000104', name: '好菇道鴻喜菇', unit: '150g/包', qty: 30, altCode: 'A06000103', altName: '好菇道有機鴻喜菇', altUnit: '100g/包', altQty: 20 },
+      { code: 'A070B0101', name: '雪白菇B', unit: '500g/包', qty: 20, altCode: 'A07000103', altName: '好菇道雪白菇', altUnit: '600g/包', altQty: 12 },
+      { code: 'A090A0101', name: '秀珍菇A', unit: '3斤/包', qty: 14, altCode: 'A090B0101', altName: '秀珍菇B', altUnit: '3KG/包', altQty: 17 },
+      { code: 'G030A0101', name: '牛番茄L', unit: '1公斤/包', qty: 16, altCode: 'G030B0101', altName: '牛番茄M', altUnit: '1台斤/包', altQty: 19 },
+      { code: 'E020B0101', name: '小黃瓜', unit: '600g/包', qty: 11, altCode: 'E020C0101', altName: '小黃瓜［特］', altUnit: '1KG/包', altQty: 14 },
+      { code: 'T02000101', name: '本產蘿美', unit: '1KG/包', qty: 9, altCode: 'T02000103', altName: '進口蘿美［大包］', altUnit: '600g/包', altQty: 6 },
+      { code: 'L030A0102', name: '日本山藥［4L］', unit: '1支/包', qty: 8, altCode: 'L030A0101', altName: '日本山藥［3L］', altUnit: '2支/包', altQty: 5 },
+      { code: 'R07000103', name: '生鮮蒜仁', unit: '3KG/包', qty: 7, altCode: 'R07000102', altName: '生鮮蒜仁［大仁］', altUnit: '600g/包', altQty: 17 }
+    ];
+
+    let spotState = { rows: [], errors: [], foundKeys: new Set(), wrongClicks: 0, startTime: null, timerId: null, finished: false };
+
+    function initSpotDiffGame() {
+      stopAllFocusGameTimers();
+      const errCount = parseInt(document.getElementById('spot-diff-select')?.value || '3', 10);
+      const picked = [...SPOT_ORDER_POOL].sort(() => Math.random() - 0.5).slice(0, 6);
+      const fields = ['code', 'name', 'unit', 'qty'];
+      const fieldNames = { code: '品號', name: '品項名稱', unit: '單位', qty: '數量' };
+      const altMap = { code: 'altCode', name: 'altName', unit: 'altUnit', qty: 'altQty' };
+
+      const rightRows = picked.map(r => ({ code: r.code, name: r.name, unit: r.unit, qty: r.qty }));
+      const rowIdxs = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - 0.5).slice(0, errCount);
+      const errors = [];
+
+      rowIdxs.forEach((rIdx, idx) => {
+        const field = fields[(idx + Math.floor(Math.random() * 4)) % 4];
+        const origVal = picked[rIdx][field];
+        const wrongVal = picked[rIdx][altMap[field]];
+        rightRows[rIdx][field] = wrongVal;
+        errors.push({
+          key: `${rIdx}_${field}`,
+          rowIdx: rIdx,
+          field,
+          fieldLabel: fieldNames[field],
+          itemName: picked[rIdx].name,
+          origVal,
+          wrongVal
+        });
+      });
+
+      spotState = { rows: picked, rightRows, errors, foundKeys: new Set(), wrongClicks: 0, startTime: Date.now(), timerId: null, finished: false };
+
+      document.getElementById('spot-found-count').innerText = '0';
+      document.getElementById('spot-total-errors').innerText = String(errCount);
+      document.getElementById('spot-wrong-clicks').innerText = '0';
+      document.getElementById('spot-timer').innerText = '0.0';
+      document.getElementById('spot-result-banner').classList.add('hidden');
+      document.getElementById('spot-found-log').classList.add('hidden');
+      document.getElementById('spot-found-log-items').innerHTML = '';
+
+      const leftTbody = document.getElementById('spot-left-tbody');
+      const rightTbody = document.getElementById('spot-right-tbody');
+      if (leftTbody) {
+        leftTbody.innerHTML = picked.map(r => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-2.5 font-mono font-bold text-slate-700 whitespace-nowrap">${r.code}</td>
+            <td class="py-2.5 px-2.5 font-bold text-slate-800 whitespace-nowrap">${r.name}</td>
+            <td class="py-2.5 px-2.5 text-slate-600 whitespace-nowrap">${r.unit}</td>
+            <td class="py-2.5 px-2.5 text-right font-mono font-bold text-slate-800 whitespace-nowrap">${r.qty}</td>
+          </tr>
+        `).join('');
+      }
+      if (rightTbody) {
+        rightTbody.innerHTML = rightRows.map((r, rIdx) => `
+          <tr>
+            <td id="spot-cell-${rIdx}_code" onclick="handleSpotCellClick(${rIdx}, 'code')" class="py-2.5 px-2.5 font-mono font-bold text-slate-700 whitespace-nowrap cursor-pointer hover:bg-indigo-50 transition">${r.code}</td>
+            <td id="spot-cell-${rIdx}_name" onclick="handleSpotCellClick(${rIdx}, 'name')" class="py-2.5 px-2.5 font-bold text-slate-800 whitespace-nowrap cursor-pointer hover:bg-indigo-50 transition">${r.name}</td>
+            <td id="spot-cell-${rIdx}_unit" onclick="handleSpotCellClick(${rIdx}, 'unit')" class="py-2.5 px-2.5 text-slate-600 whitespace-nowrap cursor-pointer hover:bg-indigo-50 transition">${r.unit}</td>
+            <td id="spot-cell-${rIdx}_qty" onclick="handleSpotCellClick(${rIdx}, 'qty')" class="py-2.5 px-2.5 text-right font-mono font-bold text-slate-800 whitespace-nowrap cursor-pointer hover:bg-indigo-50 transition">${r.qty}</td>
+          </tr>
+        `).join('');
+      }
+
+      spotState.timerId = setInterval(() => {
+        if (!spotState.finished && spotState.startTime) {
+          const sec = ((Date.now() - spotState.startTime) / 1000).toFixed(1);
+          const el = document.getElementById('spot-timer');
+          if (el) el.innerText = sec;
+        }
+      }, 100);
+    }
+
+    function handleSpotCellClick(rIdx, field) {
+      if (spotState.finished) return;
+      const key = `${rIdx}_${field}`;
+      if (spotState.foundKeys.has(key)) return;
+      const cellEl = document.getElementById(`spot-cell-${key}`);
+      const errObj = spotState.errors.find(e => e.key === key);
+
+      if (errObj) {
+        spotState.foundKeys.add(key);
+        if (cellEl) {
+          cellEl.classList.remove('hover:bg-indigo-50', 'cursor-pointer');
+          cellEl.classList.add('bg-emerald-100', 'text-emerald-900', 'ring-2', 'ring-emerald-500');
+          cellEl.innerHTML = `<span class="line-through text-rose-500 mr-1">${errObj.wrongVal}</span><span class="text-emerald-800 font-extrabold">✓ ${errObj.origVal}</span>`;
+        }
+        document.getElementById('spot-found-count').innerText = String(spotState.foundKeys.size);
+        document.getElementById('spot-found-log').classList.remove('hidden');
+        const logEl = document.getElementById('spot-found-log-items');
+        if (logEl) {
+          logEl.innerHTML += `<div>✅ 第 ${rIdx + 1} 列「<b>${errObj.itemName}</b>」的【${errObj.fieldLabel}】錯打成 <span class="text-rose-600 font-mono font-bold">${errObj.wrongVal}</span>，應為 <span class="text-emerald-700 font-mono font-bold">${errObj.origVal}</span></div>`;
+        }
+
+        if (spotState.foundKeys.size === spotState.errors.length) {
+          spotState.finished = true;
+          clearInterval(spotState.timerId);
+          spotState.timerId = null;
+          const elapsed = Number(((Date.now() - spotState.startTime) / 1000).toFixed(1));
+          document.getElementById('spot-timer').innerText = elapsed.toFixed(1);
+          const accuracy = Math.max(0, Math.round((spotState.errors.length / (spotState.errors.length + spotState.wrongClicks)) * 100));
+          const rank = (accuracy === 100 && elapsed <= 25) ? 'S 級鷹眼核單大師 🏆' : (accuracy >= 80 ? 'A 級細心達人 ⭐' : 'B 級繼續加油 💪');
+          document.getElementById('spot-result-text').innerText = `🎉 全部抓出！耗時 ${elapsed.toFixed(1)} 秒 ｜ 準確率 ${accuracy}%（誤點 ${spotState.wrongClicks} 次）｜ 評級：${rank}`;
+          document.getElementById('spot-result-banner').classList.remove('hidden');
+          if (!focusGamesBest.spot || elapsed < focusGamesBest.spot) {
+            focusGamesBest.spot = elapsed;
+            saveFocusGamesBest();
+          }
+          showToast(`單據找碴通關！耗時 ${elapsed.toFixed(1)} 秒，準確率 ${accuracy}%！`);
+        }
+      } else {
+        spotState.wrongClicks++;
+        document.getElementById('spot-wrong-clicks').innerText = String(spotState.wrongClicks);
+        if (cellEl) {
+          cellEl.classList.add('bg-rose-100', 'text-rose-700');
+          setTimeout(() => cellEl.classList.remove('bg-rose-100', 'text-rose-700'), 350);
+        }
+      }
+    }
+
+    // ---- 遊戲 2：舒爾特專注力方格 ----
+    let schulteState = { sequence: [], nextIdx: 0, errors: 0, startTime: null, timerId: null, finished: false, blind: false };
+
+    function initSchulteGame() {
+      stopAllFocusGameTimers();
+      const mode = document.getElementById('schulte-mode-select')?.value || '4';
+      const blind = !!document.getElementById('schulte-blind-mode')?.checked;
+      let size = 4;
+      let seq = [];
+      if (mode === '3') { size = 3; for (let i = 1; i <= 9; i++) seq.push(String(i)); }
+      else if (mode === '5') { size = 5; for (let i = 1; i <= 25; i++) seq.push(String(i)); }
+      else if (mode === 'erp4') { size = 4; for (let i = 1; i <= 16; i++) seq.push(`A${String(i).padStart(2, '0')}`); }
+      else { size = 4; for (let i = 1; i <= 16; i++) seq.push(String(i)); }
+
+      const shuffled = [...seq].sort(() => Math.random() - 0.5);
+      schulteState = { sequence: seq, nextIdx: 0, errors: 0, startTime: null, timerId: null, finished: false, blind, mode };
+
+      document.getElementById('schulte-next-target').innerText = seq[0];
+      document.getElementById('schulte-errors').innerText = '0';
+      document.getElementById('schulte-timer').innerText = '0.0';
+      document.getElementById('schulte-result-banner').classList.add('hidden');
+
+      const grid = document.getElementById('schulte-grid');
+      if (!grid) return;
+      grid.className = `grid ${size === 3 ? 'grid-cols-3 max-w-xs' : (size === 5 ? 'grid-cols-5 max-w-lg' : 'grid-cols-4 max-w-md')} gap-2.5 mx-auto py-2`;
+      grid.innerHTML = shuffled.map((val, i) => `
+        <button type="button" id="schulte-btn-${i}" onclick="handleSchulteClick(${i}, '${val}')"
+          class="aspect-square rounded-2xl border-2 border-slate-200 bg-white hover:border-sky-400 hover:bg-sky-50 font-mono font-extrabold ${size === 5 ? 'text-base sm:text-lg' : 'text-lg sm:text-2xl'} text-slate-800 shadow-2xs active:scale-95 transition flex items-center justify-center">
+          ${val}
+        </button>
+      `).join('');
+    }
+
+    function handleSchulteClick(btnIdx, val) {
+      if (schulteState.finished) return;
+      const btn = document.getElementById(`schulte-btn-${btnIdx}`);
+      const expected = schulteState.sequence[schulteState.nextIdx];
+
+      if (!schulteState.startTime) {
+        schulteState.startTime = Date.now();
+        schulteState.timerId = setInterval(() => {
+          if (!schulteState.finished && schulteState.startTime) {
+            const el = document.getElementById('schulte-timer');
+            if (el) el.innerText = ((Date.now() - schulteState.startTime) / 1000).toFixed(1);
+          }
+        }, 100);
+      }
+
+      if (val === expected) {
+        if (btn) {
+          if (schulteState.blind) {
+            btn.classList.add('bg-emerald-100', 'border-emerald-400');
+            setTimeout(() => btn.classList.remove('bg-emerald-100', 'border-emerald-400'), 220);
+          } else {
+            btn.classList.remove('bg-white', 'border-slate-200', 'hover:border-sky-400', 'hover:bg-sky-50', 'text-slate-800');
+            btn.classList.add('bg-emerald-100', 'border-emerald-400', 'text-emerald-700', 'opacity-65');
+          }
+        }
+        schulteState.nextIdx++;
+        if (schulteState.nextIdx >= schulteState.sequence.length) {
+          schulteState.finished = true;
+          clearInterval(schulteState.timerId);
+          schulteState.timerId = null;
+          const elapsed = Number(((Date.now() - schulteState.startTime) / 1000).toFixed(1));
+          document.getElementById('schulte-timer').innerText = elapsed.toFixed(1);
+          document.getElementById('schulte-next-target').innerText = '完成!';
+          const thresholdS = schulteState.sequence.length <= 9 ? 6 : (schulteState.sequence.length <= 16 ? 14 : 26);
+          const rank = (elapsed <= thresholdS && schulteState.errors === 0) ? 'S 級超強專注力 🏆' : (elapsed <= thresholdS * 1.5 ? 'A 級優良聚焦 ⭐' : 'B 級持續練習進步更快 💪');
+          document.getElementById('schulte-result-text').innerText = `🎉 完成舒爾特方格！耗時 ${elapsed.toFixed(1)} 秒 ｜ 失誤 ${schulteState.errors} 次 ｜ 評級：${rank}`;
+          document.getElementById('schulte-result-banner').classList.remove('hidden');
+          if (schulteState.mode === '4' || !focusGamesBest.schulte || elapsed < focusGamesBest.schulte) {
+            if (!focusGamesBest.schulte || elapsed < focusGamesBest.schulte) {
+              focusGamesBest.schulte = elapsed;
+              saveFocusGamesBest();
+            }
+          }
+          showToast(`舒爾特方格完成！耗時 ${elapsed.toFixed(1)} 秒！`);
+        } else {
+          document.getElementById('schulte-next-target').innerText = schulteState.sequence[schulteState.nextIdx];
+        }
+      } else {
+        schulteState.errors++;
+        document.getElementById('schulte-errors').innerText = String(schulteState.errors);
+        if (btn) {
+          btn.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-700');
+          setTimeout(() => btn.classList.remove('bg-rose-100', 'border-rose-500', 'text-rose-700'), 280);
+        }
+      }
+    }
+
+    // ---- 遊戲 3：束繩色字防干擾挑戰 (Stroop) ----
+    const STROOP_COLORS = [
+      { key: 'blue', label: '藍色束繩', css: '#60a5fa' },
+      { key: 'yellow', label: '黃色束繩', css: '#facc15' },
+      { key: 'green', label: '綠色束繩', css: '#34d399' },
+      { key: 'red', label: '紅色束繩', css: '#fb7185' },
+      { key: 'white', label: '白色束繩', css: '#ffffff' }
+    ];
+    let stroopState = { active: false, qIdx: 0, total: 12, correct: 0, combo: 0, maxCombo: 0, currentAns: '', startTime: null, timerId: null };
+
+    function resetStroopUI() {
+      stopAllFocusGameTimers();
+      stroopState = { active: false, qIdx: 0, total: 12, correct: 0, combo: 0, maxCombo: 0, currentAns: '', startTime: null, timerId: null };
+      document.getElementById('stroop-progress').innerText = '0 / 12';
+      document.getElementById('stroop-correct').innerText = '0';
+      document.getElementById('stroop-combo').innerText = '0';
+      document.getElementById('stroop-timer').innerText = '0.0';
+      document.getElementById('stroop-instruction').innerHTML = '點擊上方「開始 / 重新挑戰」立即測驗大腦抗干擾專注力！';
+      document.getElementById('stroop-instruction').className = 'inline-block px-4 py-1.5 rounded-full bg-indigo-100 text-indigo-900 font-extrabold text-xs';
+      const wordEl = document.getElementById('stroop-word');
+      if (wordEl) { wordEl.innerText = '準備開始'; wordEl.style.color = '#ffffff'; }
+      document.getElementById('stroop-feedback').innerText = '';
+    }
+
+    function startStroopGame() {
+      stopAllFocusGameTimers();
+      stroopState = { active: true, qIdx: 0, total: 12, correct: 0, combo: 0, maxCombo: 0, currentAns: '', startTime: Date.now(), timerId: null };
+      document.getElementById('stroop-correct').innerText = '0';
+      document.getElementById('stroop-combo').innerText = '0';
+      document.getElementById('stroop-feedback').innerText = '';
+      stroopState.timerId = setInterval(() => {
+        if (stroopState.active && stroopState.startTime) {
+          document.getElementById('stroop-timer').innerText = ((Date.now() - stroopState.startTime) / 1000).toFixed(1);
+        }
+      }, 100);
+      nextStroopQuestion();
+    }
+
+    function nextStroopQuestion() {
+      if (stroopState.qIdx >= stroopState.total) {
+        stroopState.active = false;
+        clearInterval(stroopState.timerId);
+        stroopState.timerId = null;
+        const elapsed = Number(((Date.now() - stroopState.startTime) / 1000).toFixed(1));
+        const score = Math.round((stroopState.correct / stroopState.total) * 100);
+        const avgMs = Math.round((elapsed * 1000) / stroopState.total);
+        document.getElementById('stroop-timer').innerText = elapsed.toFixed(1);
+        document.getElementById('stroop-instruction').innerHTML = `🎉 挑戰完成！得分 ${score} 分（答對 ${stroopState.correct}/${stroopState.total} 題｜平均反應 ${avgMs}ms｜最高連擊 ${stroopState.maxCombo}）`;
+        document.getElementById('stroop-instruction').className = 'inline-block px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-900 font-extrabold text-xs';
+        const wordEl = document.getElementById('stroop-word');
+        if (wordEl) { wordEl.innerText = score >= 90 ? '🏆 抗干擾大師' : (score >= 75 ? '⭐ 專注達標' : '💪 再戰一局'); wordEl.style.color = '#34d399'; }
+        if (!focusGamesBest.stroop || score > focusGamesBest.stroop) {
+          focusGamesBest.stroop = score;
+          saveFocusGamesBest();
+        }
+        showToast(`束繩防干擾挑戰結束！得分 ${score} 分（耗時 ${elapsed.toFixed(1)} 秒）`, score >= 80 ? 'success' : 'warning');
+        return;
+      }
+
+      document.getElementById('stroop-progress').innerText = `${stroopState.qIdx + 1} / ${stroopState.total}`;
+      const askColor = Math.random() < 0.6;
+      const wordObj = STROOP_COLORS[Math.floor(Math.random() * STROOP_COLORS.length)];
+      // 80% 機率讓顏色與文字不一致以製造 Stroop 干擾
+      let inkObj = wordObj;
+      if (Math.random() < 0.85) {
+        const others = STROOP_COLORS.filter(c => c.key !== wordObj.key);
+        inkObj = others[Math.floor(Math.random() * others.length)];
+      }
+      stroopState.currentAns = askColor ? inkObj.key : wordObj.key;
+
+      const instEl = document.getElementById('stroop-instruction');
+      if (askColor) {
+        instEl.innerHTML = '👁️ 請選出【字體顏色】！（忽略文字內容）';
+        instEl.className = 'inline-block px-4 py-1.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300 font-extrabold text-xs';
+      } else {
+        instEl.innerHTML = '📖 請選出【文字意思】！（忽略字體顏色）';
+        instEl.className = 'inline-block px-4 py-1.5 rounded-full bg-sky-100 text-sky-900 border border-sky-300 font-extrabold text-xs';
+      }
+
+      const wordEl = document.getElementById('stroop-word');
+      if (wordEl) {
+        wordEl.innerText = wordObj.label;
+        wordEl.style.color = inkObj.css;
+      }
+    }
+
+    function answerStroop(colorKey) {
+      if (!stroopState.active) {
+        startStroopGame();
+        return;
+      }
+      const fbEl = document.getElementById('stroop-feedback');
+      if (colorKey === stroopState.currentAns) {
+        stroopState.correct++;
+        stroopState.combo++;
+        if (stroopState.combo > stroopState.maxCombo) stroopState.maxCombo = stroopState.combo;
+        fbEl.className = 'h-5 text-xs font-extrabold text-emerald-700';
+        fbEl.innerText = stroopState.combo >= 3 ? `✅ 正確！連擊 ${stroopState.combo} Combo 🔥` : '✅ 判斷精準！';
+      } else {
+        stroopState.combo = 0;
+        const ansObj = STROOP_COLORS.find(c => c.key === stroopState.currentAns);
+        fbEl.className = 'h-5 text-xs font-extrabold text-rose-600';
+        fbEl.innerText = `❌ 被顏色干擾了！正解是【${ansObj ? ansObj.label.slice(0, 2) : ''}】`;
+      }
+      document.getElementById('stroop-correct').innerText = String(stroopState.correct);
+      document.getElementById('stroop-combo').innerText = String(stroopState.combo);
+      stroopState.qIdx++;
+      nextStroopQuestion();
+    }
+
+    // ---- 遊戲 4：理貨品項瞬間記憶翻牌 ----
+    let memoryState = { cards: [], flipped: [], matchedPairIds: new Set(), moves: 0, locked: false, startTime: null, timerId: null, totalPairs: 6, finished: false };
+
+    function initMemoryGame() {
+      stopAllFocusGameTimers();
+      const theme = document.getElementById('memory-theme-select')?.value || 'code';
+      const totalPairs = parseInt(document.getElementById('memory-pairs-select')?.value || '6', 10);
+      let cards = [];
+
+      if (theme === 'photo' && Array.isArray(window.PRODUCT_GALLERY_ITEMS) && window.PRODUCT_GALLERY_ITEMS.length >= totalPairs) {
+        const uniqMap = new Map();
+        window.PRODUCT_GALLERY_ITEMS.forEach(it => {
+          if (it.imgFile && !uniqMap.has(it.name)) uniqMap.set(it.name, it);
+        });
+        const pool = Array.from(uniqMap.values()).sort(() => Math.random() - 0.5).slice(0, totalPairs);
+        pool.forEach((it, idx) => {
+          cards.push({ uid: `p_${idx}_a`, pairId: idx, kind: 'photo', imgFile: it.imgFile, label: it.name });
+          cards.push({ uid: `p_${idx}_b`, pairId: idx, kind: 'name', label: it.name, sub: it.category });
+        });
+      } else {
+        const pool = CODE_CLASSIFICATION_DATA.filter(x => x.bg !== 'gray').sort(() => Math.random() - 0.5).slice(0, totalPairs);
+        pool.forEach((it, idx) => {
+          cards.push({ uid: `c_${idx}_a`, pairId: idx, kind: 'code', label: it.code, sub: it.cat.split('/')[0] });
+          cards.push({ uid: `c_${idx}_b`, pairId: idx, kind: 'name', label: it.name, sub: it.cat });
+        });
+      }
+
+      cards = cards.sort(() => Math.random() - 0.5);
+      memoryState = { cards, flipped: [], matchedPairIds: new Set(), moves: 0, locked: false, startTime: null, timerId: null, totalPairs, finished: false };
+
+      document.getElementById('memory-matched').innerText = '0';
+      document.getElementById('memory-total-pairs').innerText = String(totalPairs);
+      document.getElementById('memory-moves').innerText = '0';
+      document.getElementById('memory-timer').innerText = '0.0';
+      document.getElementById('memory-result-banner').classList.add('hidden');
+
+      renderMemoryGrid();
+    }
+
+    function renderMemoryGrid() {
+      const grid = document.getElementById('memory-grid');
+      if (!grid) return;
+      grid.innerHTML = memoryState.cards.map((c, idx) => {
+        const isMatched = memoryState.matchedPairIds.has(c.pairId);
+        const isFlipped = isMatched || memoryState.flipped.includes(idx);
+
+        if (!isFlipped) {
+          return `
+            <button type="button" onclick="handleMemoryCardClick(${idx})"
+              class="h-24 sm:h-28 rounded-2xl border-2 border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 hover:border-amber-400 flex flex-col items-center justify-center gap-1 shadow-2xs active:scale-95 transition">
+              <i class="fa-solid fa-seedling text-amber-500 text-lg"></i>
+              <span class="text-[10px] font-bold text-amber-800/70">點擊翻牌</span>
+            </button>
+          `;
+        }
+
+        const matchedStyle = isMatched ? 'border-emerald-400 bg-emerald-50 ring-2 ring-emerald-200' : 'border-indigo-400 bg-white shadow-md';
+        if (c.kind === 'photo') {
+          const src = getProductImgSrcByFile(c.imgFile);
+          return `
+            <div class="h-24 sm:h-28 rounded-2xl border-2 ${matchedStyle} p-1.5 flex items-center justify-center overflow-hidden transition">
+              <img src="${src}" alt="商品圖片" class="max-h-full max-w-full object-contain rounded-lg" />
+            </div>
+          `;
+        }
+        if (c.kind === 'code') {
+          return `
+            <div class="h-24 sm:h-28 rounded-2xl border-2 ${matchedStyle} p-2 flex flex-col items-center justify-center text-center transition">
+              <span class="text-[10px] font-bold text-slate-400 mb-0.5">ERP 代碼</span>
+              <span class="font-mono font-extrabold text-xl text-rose-600 tracking-wider">${escapeDailyHtml(c.label)}</span>
+              ${isMatched ? '<span class="text-[10px] text-emerald-700 font-bold mt-0.5">✓ 已配對</span>' : ''}
+            </div>
+          `;
+        }
+        return `
+          <div class="h-24 sm:h-28 rounded-2xl border-2 ${matchedStyle} p-2 flex flex-col items-center justify-center text-center transition">
+            <span class="text-[10px] font-semibold text-slate-400 mb-0.5 truncate max-w-full">${escapeDailyHtml(c.sub || '品項名稱')}</span>
+            <span class="font-extrabold text-xs sm:text-sm text-slate-800 leading-tight">${escapeDailyHtml(c.label)}</span>
+            ${isMatched ? '<span class="text-[10px] text-emerald-700 font-bold mt-1">✓ 已配對</span>' : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleMemoryCardClick(idx) {
+      if (memoryState.locked || memoryState.finished) return;
+      const card = memoryState.cards[idx];
+      if (!card || memoryState.matchedPairIds.has(card.pairId) || memoryState.flipped.includes(idx)) return;
+
+      if (!memoryState.startTime) {
+        memoryState.startTime = Date.now();
+        memoryState.timerId = setInterval(() => {
+          if (!memoryState.finished && memoryState.startTime) {
+            const el = document.getElementById('memory-timer');
+            if (el) el.innerText = ((Date.now() - memoryState.startTime) / 1000).toFixed(1);
+          }
+        }, 100);
+      }
+
+      memoryState.flipped.push(idx);
+      renderMemoryGrid();
+
+      if (memoryState.flipped.length === 2) {
+        memoryState.moves++;
+        document.getElementById('memory-moves').innerText = String(memoryState.moves);
+        const [i1, i2] = memoryState.flipped;
+        const c1 = memoryState.cards[i1];
+        const c2 = memoryState.cards[i2];
+
+        if (c1.pairId === c2.pairId) {
+          memoryState.matchedPairIds.add(c1.pairId);
+          memoryState.flipped = [];
+          document.getElementById('memory-matched').innerText = String(memoryState.matchedPairIds.size);
+          renderMemoryGrid();
+
+          if (memoryState.matchedPairIds.size === memoryState.totalPairs) {
+            memoryState.finished = true;
+            clearInterval(memoryState.timerId);
+            memoryState.timerId = null;
+            const elapsed = Number(((Date.now() - memoryState.startTime) / 1000).toFixed(1));
+            document.getElementById('memory-timer').innerText = elapsed.toFixed(1);
+            const eff = Math.min(100, Math.round((memoryState.totalPairs / memoryState.moves) * 100));
+            const rank = eff >= 75 ? 'S 級超強瞬時記憶 🏆' : (eff >= 55 ? 'A 級清晰記憶 ⭐' : 'B 級再練更熟練 💪');
+            document.getElementById('memory-result-text').innerText = `🎉 全數配對完成！共 ${memoryState.moves} 步 ｜ 耗時 ${elapsed.toFixed(1)} 秒 ｜ 記憶效率 ${eff}% ｜ ${rank}`;
+            document.getElementById('memory-result-banner').classList.remove('hidden');
+            if (!focusGamesBest.memory || memoryState.moves < focusGamesBest.memory) {
+              focusGamesBest.memory = memoryState.moves;
+              saveFocusGamesBest();
+            }
+            showToast(`記憶翻牌過關！${memoryState.moves} 步完成（${elapsed.toFixed(1)} 秒）！`);
+          }
+        } else {
+          memoryState.locked = true;
+          setTimeout(() => {
+            memoryState.flipped = [];
+            memoryState.locked = false;
+            renderMemoryGrid();
+          }, 720);
+        }
+      }
+    }
+
     // 初始化載入
     window.onload = function () {
       loadDailyLearningLogs();
       updateDailyLogNavBadge();
+      loadFocusGamesBest();
       renderTraineeTable();
       renderSopSection(1);
     };
