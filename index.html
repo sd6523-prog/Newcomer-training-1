@@ -5238,25 +5238,6 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
       }).join('');
     }
 
-    function toggleQuestionUnitTest(qIdx, isChecked) {
-      if (!currentProductQuizQuestions || !currentProductQuizQuestions[qIdx]) return;
-      const q = currentProductQuizQuestions[qIdx];
-      q.testUnit = isChecked;
-      const key = getProductItemKey(q.item);
-      if (!window.unitQuizCheckedKeys) window.unitQuizCheckedKeys = new Set();
-      if (isChecked) {
-        window.unitQuizCheckedKeys.add(key);
-      } else {
-        window.unitQuizCheckedKeys.delete(key);
-      }
-      updateUnitQuizCheckedBadges();
-      renderUnitQuizChecklistForm();
-      const unitBlock = document.getElementById(`prod-quiz-unit-block-${qIdx}`);
-      if (unitBlock) {
-        unitBlock.classList.toggle('hidden', !isChecked);
-      }
-    }
-
     function initProductQuizCategoryDropdown() {
       const sel = document.getElementById('product-quiz-cat-select');
       if (!sel) return;
@@ -5365,13 +5346,9 @@ window.XMIND_IMAGE_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
 
               <!-- 右側作答區：商品名稱 + (表單有勾選時才考) 販售規格單位 -->
               <div class="flex-1 w-full space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
                   <label class="block text-xs font-extrabold text-slate-700">
                     <i class="fa-solid fa-tag text-emerald-700 mr-1"></i> ① 請選擇正確的「商品名稱」：
-                  </label>
-                  <label class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg border text-[11px] font-bold cursor-pointer select-none transition ${q.testUnit ? 'bg-amber-100 text-amber-900 border-amber-400' : 'bg-white text-slate-500 border-slate-200 hover:bg-amber-50'}" title="表單中有勾選的再考販售規格單位即可（備料人員盤點測驗為主）">
-                    <input type="checkbox" ${q.testUnit ? 'checked' : ''} onchange="toggleQuestionUnitTest(${idx}, this.checked)" class="rounded text-amber-600 focus:ring-amber-500">
-                    <span>此題加考【販售規格單位】(備料盤點)</span>
                   </label>
                 </div>
 
